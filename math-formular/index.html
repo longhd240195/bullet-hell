@@ -8,6 +8,13 @@
 </head>
 <body>
 <canvas id="game" width="900" height="600"></canvas>
+<div id="game-over-overlay" hidden>
+  <div class="game-over-panel">
+    <p id="game-over-winner"></p>
+    <p id="game-over-shots"></p>
+    <button id="play-again-button" type="button">Play Again</button>
+  </div>
+</div>
 <div id="controls">
   <input id="formula-input" type="text" placeholder="y = ..." autocomplete="off" spellcheck="false">
   <button id="fire-button" type="button">Fire</button>

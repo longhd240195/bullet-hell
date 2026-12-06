@@ -11,6 +11,10 @@
   const turnLabel = document.getElementById('turn-label');
   const shotCounter = document.getElementById('shot-counter');
   const formulaError = document.getElementById('formula-error');
+  const gameOverOverlay = document.getElementById('game-over-overlay');
+  const gameOverWinner = document.getElementById('game-over-winner');
+  const gameOverShots = document.getElementById('game-over-shots');
+  const playAgainButton = document.getElementById('play-again-button');
 
   let state = BH.Game.create(Math.random);
   let activeAnimation = null;
@@ -53,9 +57,29 @@
     formulaError.hidden = true;
   }
 
-  /** Task 11 fills in the game-over overlay. */
-  function showGameOver(_state) {
-    /* overlay stub */
+  function shapeDisplayName(shape) {
+    return shape.charAt(0).toUpperCase() + shape.slice(1);
+  }
+
+  function showGameOver(s) {
+    const winner = s.players[s.winner];
+    gameOverWinner.textContent = shapeDisplayName(winner.shape) + ' wins!';
+    gameOverShots.textContent = 'Shots: ' + s.shotCount;
+    gameOverOverlay.hidden = false;
+  }
+
+  function hideGameOver() {
+    gameOverOverlay.hidden = true;
+  }
+
+  function restartGame() {
+    state = BH.Game.restart(state, Math.random);
+    hideGameOver();
+    formulaInput.value = '';
+    clearFormulaError();
+    updateTurnLabel();
+    updateShotCounter();
+    drawScene(null);
   }
 
   function drawScene(markerPoint) {
@@ -155,6 +179,7 @@
   }
 
   fireButton.addEventListener('click', tryFire);
+  playAgainButton.addEventListener('click', restartGame);
   formulaInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {
       e.preventDefault();
