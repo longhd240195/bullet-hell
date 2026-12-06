@@ -23,5 +23,6 @@ A turn-based, local hot-seat formula-trajectory duel built with vanilla Canvas2D
 - `js/trajectory.js` — samples a compiled curve from the shooter outward and classifies the first hit (opponent kill, block destroy, or miss).
 - `js/combat.js` — `takeTurn`: compiles the formula, runs trajectory resolution, applies terrain damage, advances game state.
 - `js/sprites.js` — loads manifest sheets and draws named sprites to the canvas (browser-only; manual visual check).
+- `js/vfx.js` — spawn/update of impact-particle effects (block-break debris, bullet-hit sparks + shockwave ring); spawn/update are pure and tested, `draw` is browser-only.
 - `js/main.js` — browser-only glue: `requestAnimationFrame` loop, formula input/fire/restart DOM wiring, shot-trace animation, overlays.
 - See `docs/design.md` for the full design spec and `docs/superpowers/plans/2026-12-06-math-formular.md` for the original TDD implementation plan.

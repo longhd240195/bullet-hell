@@ -4,6 +4,7 @@
   const Trajectory = BH.Trajectory;
   const Formula = BH.Formula;
   const Combat = BH.Combat;
+  const VFX = BH.VFX;
 
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
@@ -20,6 +21,7 @@
   let state = BH.Game.create(Math.random);
   let activeAnimation = null;
   let previewPath = null;
+  let effects = [];
   let lastFrameTime = 0;
   let rafId = 0;
 
@@ -144,6 +146,7 @@
     formulaInput.value = '';
     clearFormulaError();
     previewPath = null;
+    effects = [];
     updateTurnLabel();
     updateShotCounter();
     drawScene(null);
@@ -185,9 +188,19 @@
       ctx.fill();
       ctx.stroke();
     }
+
+    if (effects.length > 0) {
+      VFX.draw(ctx, effects);
+    }
   }
 
   function onShotResolved(result) {
+    const impactPoint = result.path[result.path.length - 1];
+    if (result.outcome === 'blocked') {
+      effects = effects.concat(VFX.spawnBrickBreak(impactPoint.x, impactPoint.y));
+    } else if (result.outcome === 'hit') {
+      effects = effects.concat(VFX.spawnBulletHit(impactPoint.x, impactPoint.y));
+    }
     if (result.gameOver) {
       showGameOver(state);
       return;
@@ -242,6 +255,10 @@
         activeAnimation = null;
         afterward();
       }
+    }
+
+    if (effects.length > 0) {
+      effects = VFX.update(effects, dt);
     }
 
     drawScene(markerPoint);
