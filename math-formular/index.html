@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formula Duel</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game" width="900" height="600"></canvas>
+<div id="game-over-overlay" hidden>
+  <div class="game-over-panel">
+    <p id="game-over-winner"></p>
+    <p id="game-over-shots"></p>
+    <button id="play-again-button" type="button">Play Again</button>
+  </div>
+</div>
+<div id="controls">
+  <input id="formula-input" type="text" placeholder="y = ..." autocomplete="off" spellcheck="false">
+  <button id="fire-button" type="button">Fire</button>
+  <span id="formula-error" hidden aria-live="polite"></span>
+  <span id="turn-label">Circle's turn</span>
+  <span id="shot-counter">Shots: 0</span>
+</div>
+<script src="js/constants.js"></script>
+<script src="assets/sprite-manifest.js"></script>
+<script src="js/formula.js"></script>
+<script src="js/terrain.js"></script>
+<script src="js/decorations.js"></script>
+<script src="js/game.js"></script>
+<script src="js/trajectory.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

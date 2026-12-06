@@ -5,5 +5,10 @@ window.GAMES = [
     title: 'Bullet Hell Tank Arena',
     path: 'bullet-hell-tank-arena/',
     description: 'Top-down tank arena shooter. WASD + mouse-aim on desktop, dual virtual sticks on mobile.'
+  },
+  {
+    title: 'Formula Duel',
+    path: 'math-formular/',
+    description: 'Turn-based math-trajectory duel: type a y = f(x) formula each turn to arc a shot over destructible block-stack terrain at your opponent.'
   }
 ];
