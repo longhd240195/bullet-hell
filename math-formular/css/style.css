@@ -56,6 +56,17 @@ body {
   background: #6b8bc4;
 }
 
+#formula-error {
+  flex: 1 1 100%;
+  font-size: 0.9rem;
+  color: #f08080;
+  min-height: 1.25rem;
+}
+
+#formula-error[hidden] {
+  display: none;
+}
+
 #turn-label,
 #shot-counter {
   font-size: 0.95rem;

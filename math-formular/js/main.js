@@ -1,15 +1,64 @@
 (function () {
   const C = BH.Constants;
   const Terrain = BH.Terrain;
+  const Trajectory = BH.Trajectory;
+  const Combat = BH.Combat;
 
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
+  const formulaInput = document.getElementById('formula-input');
+  const fireButton = document.getElementById('fire-button');
+  const turnLabel = document.getElementById('turn-label');
+  const shotCounter = document.getElementById('shot-counter');
+  const formulaError = document.getElementById('formula-error');
+
+  let state = BH.Game.create(Math.random);
+  let activeAnimation = null;
+  let lastFrameTime = 0;
+  let rafId = 0;
 
   function columnCenterX(columnIndex) {
     return columnIndex * C.BLOCK_SIZE + C.BLOCK_SIZE / 2;
   }
 
-  function renderStatic(state) {
+  function pathPixelLength(path) {
+    let total = 0;
+    for (let i = 1; i < path.length; i++) {
+      total += Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y);
+    }
+    return total;
+  }
+
+  function turnLabelText(s) {
+    const shape = s.players[s.turn].shape;
+    const name = shape.charAt(0).toUpperCase() + shape.slice(1);
+    return name + "'s turn";
+  }
+
+  function updateTurnLabel() {
+    turnLabel.textContent = turnLabelText(state);
+  }
+
+  function updateShotCounter() {
+    shotCounter.textContent = 'Shots: ' + state.shotCount;
+  }
+
+  function showFormulaError(message) {
+    formulaError.textContent = message;
+    formulaError.hidden = false;
+  }
+
+  function clearFormulaError() {
+    formulaError.textContent = '';
+    formulaError.hidden = true;
+  }
+
+  /** Task 11 fills in the game-over overlay. */
+  function showGameOver(_state) {
+    /* overlay stub */
+  }
+
+  function drawScene(markerPoint) {
     ctx.clearRect(0, 0, C.CANVAS_WIDTH, C.CANVAS_HEIGHT);
 
     for (let i = 0; i < state.decorations.length; i++) {
@@ -34,8 +83,89 @@
       const y = Terrain.topY(col) - C.CHARACTER_DRAW_SIZE / 2;
       BH.SpriteSheet.draw(ctx, player.sprite, x, y, C.CHARACTER_DRAW_SIZE);
     }
+
+    if (markerPoint) {
+      ctx.fillStyle = '#ffeb3b';
+      ctx.strokeStyle = '#1a1a1a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(markerPoint.x, markerPoint.y, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
   }
 
-  const state = BH.Game.create(Math.random);
-  BH.SpriteSheet.loadAll(() => renderStatic(state));
+  function onShotResolved(result) {
+    if (result.gameOver) {
+      showGameOver(state);
+      return;
+    }
+    updateTurnLabel();
+  }
+
+  function tryFire() {
+    if (state.mode !== 'playing' || activeAnimation) {
+      return;
+    }
+    const value = formulaInput.value;
+    const result = Combat.takeTurn(state, value);
+    if (!result.ok) {
+      showFormulaError(result.error);
+      return;
+    }
+    clearFormulaError();
+    formulaInput.value = '';
+    updateShotCounter();
+    const length = pathPixelLength(result.path);
+    const durationSec = length > 0 ? length / C.SHOT_TRACE_SPEED_PX_PER_SEC : 0;
+    activeAnimation = {
+      path: result.path,
+      elapsed: 0,
+      durationSec,
+      afterward: function () {
+        onShotResolved(result);
+      }
+    };
+  }
+
+  function frame(now) {
+    if (!lastFrameTime) {
+      lastFrameTime = now;
+    }
+    const dt = Math.min((now - lastFrameTime) / 1000, 1 / 30);
+    lastFrameTime = now;
+
+    let markerPoint = null;
+    if (activeAnimation) {
+      activeAnimation.elapsed += dt;
+      let progress = 1;
+      if (activeAnimation.durationSec > 0) {
+        progress = Math.min(1, activeAnimation.elapsed / activeAnimation.durationSec);
+      }
+      markerPoint = Trajectory.pointAtProgress(activeAnimation.path, progress);
+      if (progress >= 1) {
+        const afterward = activeAnimation.afterward;
+        activeAnimation = null;
+        afterward();
+      }
+    }
+
+    drawScene(markerPoint);
+    rafId = requestAnimationFrame(frame);
+  }
+
+  fireButton.addEventListener('click', tryFire);
+  formulaInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      tryFire();
+    }
+  });
+
+  BH.SpriteSheet.loadAll(function () {
+    updateTurnLabel();
+    updateShotCounter();
+    drawScene(null);
+    rafId = requestAnimationFrame(frame);
+  });
 })();
