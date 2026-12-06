@@ -21,7 +21,9 @@
   function resolveShot(fn, shooter, opponent, terrainState, direction) {
     const mathStep = C.SAMPLE_STEP_PX / C.PIXELS_PER_UNIT;
     let mathX = mathStep;
-    const path = [];
+    // Always root the path at the shooter's body center so preview/trace
+    // leave the character, even when fn(0) is far from 0.
+    const path = [{ x: shooter.x, y: shooter.y }];
     const r2 = C.CHARACTER_RADIUS * C.CHARACTER_RADIUS;
     for (let i = 0; i < C.MAX_SAMPLES; i++) {
       const canvasX = shooter.x + direction * mathX * C.PIXELS_PER_UNIT;
@@ -31,7 +33,7 @@
       const y = fn(mathX);
       if (!Number.isFinite(y)) return { outcome: 'miss', path, hitColumnIndex: null };
       const canvasY = shooter.y - y * C.PIXELS_PER_UNIT;
-      const prev = path.length ? path[path.length - 1] : null;
+      const prev = path[path.length - 1];
       path.push({ x: canvasX, y: canvasY });
       if (canvasY < -C.Y_MARGIN_PX || canvasY > C.CANVAS_HEIGHT + C.Y_MARGIN_PX) {
         return { outcome: 'miss', path, hitColumnIndex: null };

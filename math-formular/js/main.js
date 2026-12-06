@@ -2,6 +2,7 @@
   const C = BH.Constants;
   const Terrain = BH.Terrain;
   const Trajectory = BH.Trajectory;
+  const Formula = BH.Formula;
   const Combat = BH.Combat;
 
   const canvas = document.getElementById('game');
@@ -18,6 +19,7 @@
 
   let state = BH.Game.create(Math.random);
   let activeAnimation = null;
+  let previewPath = null;
   let lastFrameTime = 0;
   let rafId = 0;
 
@@ -72,11 +74,76 @@
     gameOverOverlay.hidden = true;
   }
 
+  function shooterAndOpponentPositions(s) {
+    const shooterDef = s.players[s.turn];
+    const opponentDef = s.players[1 - s.turn];
+    const shooterCol = s.terrain.columns[shooterDef.columnIndex];
+    const opponentCol = s.terrain.columns[opponentDef.columnIndex];
+    return {
+      shooterDef,
+      shooterPos: {
+        x: columnCenterX(shooterDef.columnIndex),
+        y: Terrain.characterCenterY(shooterCol),
+        columnIndex: shooterDef.columnIndex
+      },
+      opponentPos: {
+        x: columnCenterX(opponentDef.columnIndex),
+        y: Terrain.characterCenterY(opponentCol),
+        columnIndex: opponentDef.columnIndex
+      }
+    };
+  }
+
+  function updatePreview() {
+    previewPath = null;
+    if (state.mode !== 'playing' || activeAnimation) {
+      return;
+    }
+    const text = formulaInput.value.trim();
+    if (!text) {
+      return;
+    }
+    const compiled = Formula.compile(text);
+    if (!compiled.ok) {
+      return;
+    }
+    const { shooterDef, shooterPos, opponentPos } = shooterAndOpponentPositions(state);
+    const resolved = Trajectory.resolveShot(
+      compiled.fn,
+      shooterPos,
+      opponentPos,
+      state.terrain,
+      shooterDef.direction
+    );
+    if (resolved.path && resolved.path.length > 0) {
+      previewPath = resolved.path;
+    }
+  }
+
+  function drawPreviewPath(path) {
+    if (!path || path.length < 2) {
+      return;
+    }
+    ctx.save();
+    ctx.globalAlpha = C.PREVIEW_ALPHA;
+    ctx.strokeStyle = '#ffeb3b';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(path[0].x, path[0].y);
+    for (let i = 1; i < path.length; i++) {
+      ctx.lineTo(path[i].x, path[i].y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function restartGame() {
     state = BH.Game.restart(state, Math.random);
     hideGameOver();
     formulaInput.value = '';
     clearFormulaError();
+    previewPath = null;
     updateTurnLabel();
     updateShotCounter();
     drawScene(null);
@@ -85,10 +152,7 @@
   function drawScene(markerPoint) {
     ctx.clearRect(0, 0, C.CANVAS_WIDTH, C.CANVAS_HEIGHT);
 
-    for (let i = 0; i < state.decorations.length; i++) {
-      const deco = state.decorations[i];
-      BH.SpriteSheet.draw(ctx, deco.sprite, deco.x, deco.y, 64, C.DECORATION_ALPHA);
-    }
+    // Decorations intentionally omitted (DECORATION_COUNT = 0).
 
     const columns = state.terrain.columns;
     for (let colIndex = 0; colIndex < columns.length; colIndex++) {
@@ -108,6 +172,10 @@
       BH.SpriteSheet.draw(ctx, player.sprite, x, y, C.CHARACTER_DRAW_SIZE);
     }
 
+    if (!activeAnimation) {
+      drawPreviewPath(previewPath);
+    }
+
     if (markerPoint) {
       ctx.fillStyle = '#ffeb3b';
       ctx.strokeStyle = '#1a1a1a';
@@ -125,6 +193,7 @@
       return;
     }
     updateTurnLabel();
+    updatePreview();
   }
 
   function tryFire() {
@@ -139,6 +208,7 @@
     }
     clearFormulaError();
     formulaInput.value = '';
+    previewPath = null;
     updateShotCounter();
     const length = pathPixelLength(result.path);
     const durationSec = length > 0 ? length / C.SHOT_TRACE_SPEED_PX_PER_SEC : 0;
@@ -186,10 +256,12 @@
       tryFire();
     }
   });
+  formulaInput.addEventListener('input', updatePreview);
 
   BH.SpriteSheet.loadAll(function () {
     updateTurnLabel();
     updateShotCounter();
+    updatePreview();
     drawScene(null);
     rafId = requestAnimationFrame(frame);
   });

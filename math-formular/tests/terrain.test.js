@@ -8,19 +8,30 @@ function lcg(seed) {
   return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
 }
 
-test('generate produces TERRAIN_COLUMNS columns with fixed, non-destructible end platforms', () => {
+test('generate produces TERRAIN_COLUMNS columns with fixed, non-destructible player platforms', () => {
   const state = Terrain.generate(lcg(1));
   assert.equal(state.columns.length, C.TERRAIN_COLUMNS);
-  const first = state.columns[0], last = state.columns[C.TERRAIN_COLUMNS - 1];
-  assert.equal(first.height, C.PLATFORM_COLUMN_HEIGHT);
-  assert.equal(first.destructible, false);
-  assert.equal(last.height, C.PLATFORM_COLUMN_HEIGHT);
-  assert.equal(last.destructible, false);
+  const left = C.PLAYER_DEFS[0].columnIndex;
+  const right = C.PLAYER_DEFS[1].columnIndex;
+  assert.equal(state.columns[left].height, C.PLATFORM_COLUMN_HEIGHT);
+  assert.equal(state.columns[left].destructible, false);
+  assert.equal(state.columns[right].height, C.PLATFORM_COLUMN_HEIGHT);
+  assert.equal(state.columns[right].destructible, false);
+  for (let i = 0; i < left; i++) {
+    assert.equal(state.columns[i].height, 0);
+    assert.equal(state.columns[i].destructible, false);
+  }
+  for (let i = right + 1; i < C.TERRAIN_COLUMNS; i++) {
+    assert.equal(state.columns[i].height, 0);
+    assert.equal(state.columns[i].destructible, false);
+  }
 });
 
 test('middle columns are destructible, within the configured height range, with one texture per block', () => {
   const state = Terrain.generate(lcg(7));
-  for (let i = 1; i < C.TERRAIN_COLUMNS - 1; i++) {
+  const left = C.PLAYER_DEFS[0].columnIndex;
+  const right = C.PLAYER_DEFS[1].columnIndex;
+  for (let i = left + 1; i < right; i++) {
     const col = state.columns[i];
     assert.equal(col.destructible, true);
     assert.ok(col.height >= C.MIN_STACK_HEIGHT && col.height <= C.MAX_STACK_HEIGHT);

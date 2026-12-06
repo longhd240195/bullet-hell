@@ -44,7 +44,14 @@ test('a shot that exits the arena horizontally with no target in range is a miss
 test('a formula producing a non-finite value resolves as an immediate miss, not a retry or a crash', () => {
   const result = Trajectory.resolveShot((x) => Math.sqrt(-x), shooter, opponent, flatTerrain(), 1);
   assert.equal(result.outcome, 'miss');
-  assert.equal(result.path.length, 0);
+  // Path still roots at the shooter body even when the first sample is non-finite.
+  assert.equal(result.path.length, 1);
+  assert.deepEqual(result.path[0], { x: shooter.x, y: shooter.y });
+});
+
+test('path always roots at the shooter body center', () => {
+  const result = Trajectory.resolveShot(() => 5, shooter, { x: -9999, y: -9999 }, flatTerrain(), 1);
+  assert.deepEqual(result.path[0], { x: shooter.x, y: shooter.y });
 });
 
 test('a formula that flies far above the arena resolves as a miss once past the y margin', () => {

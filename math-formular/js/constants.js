@@ -15,14 +15,15 @@
     MAX_SAMPLES: 5000,
     ARENA_MARGIN_PX: 60,
     Y_MARGIN_PX: 600,
-    DECORATION_COUNT: 10,
+    DECORATION_COUNT: 0,
     DECORATION_ALPHA: 0.5,
+    PREVIEW_ALPHA: 0.7,
     SHOT_TRACE_SPEED_PX_PER_SEC: 900,
     BLOCK_TEXTURES: ['block_brick', 'block_bars', 'block_hatch', 'block_plain'],
     DECORATION_POOL: ['deco_cloud', 'deco_tree', 'deco_castle', 'deco_mountain', 'deco_pine', 'deco_heart', 'deco_gem', 'deco_flag'],
     PLAYER_DEFS: [
-      { id: 0, shape: 'circle', sprite: 'face_circle_orange', columnIndex: 0, direction: 1 },
-      { id: 1, shape: 'square', sprite: 'face_square_purple', columnIndex: 14, direction: -1 }
+      { id: 0, shape: 'circle', sprite: 'face_circle_orange', columnIndex: 2, direction: 1 },
+      { id: 1, shape: 'square', sprite: 'face_square_purple', columnIndex: 12, direction: -1 }
     ]
   };
 

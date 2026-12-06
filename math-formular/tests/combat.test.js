@@ -6,9 +6,13 @@ const C = require('../js/constants.js');
 
 function flatState() {
   const state = Game.create(() => 0.0001);
-  for (let i = 1; i < C.TERRAIN_COLUMNS - 1; i++) {
+  const left = C.PLAYER_DEFS[0].columnIndex;
+  const right = C.PLAYER_DEFS[1].columnIndex;
+  for (let i = 0; i < C.TERRAIN_COLUMNS; i++) {
+    if (i === left || i === right) continue;
     state.terrain.columns[i].height = 0;
     state.terrain.columns[i].blockTextures = [];
+    state.terrain.columns[i].destructible = true;
   }
   return state;
 }

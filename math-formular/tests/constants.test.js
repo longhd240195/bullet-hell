@@ -15,8 +15,8 @@ test('core constants are pinned as specified', () => {
 });
 
 test('player defs name opposite columns and opposite directions', () => {
-  assert.equal(C.PLAYER_DEFS[0].columnIndex, 0);
-  assert.equal(C.PLAYER_DEFS[1].columnIndex, C.TERRAIN_COLUMNS - 1);
+  assert.equal(C.PLAYER_DEFS[0].columnIndex, 2);
+  assert.equal(C.PLAYER_DEFS[1].columnIndex, C.TERRAIN_COLUMNS - 3);
   assert.equal(C.PLAYER_DEFS[0].direction, 1);
   assert.equal(C.PLAYER_DEFS[1].direction, -1);
 });

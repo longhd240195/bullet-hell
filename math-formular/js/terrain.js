@@ -18,14 +18,27 @@
     return { height, destructible: true, blockTextures };
   }
 
+  function platformColumnIndexes() {
+    return C.PLAYER_DEFS.map((p) => p.columnIndex);
+  }
+
+  function makeEmptyColumn() {
+    return { height: 0, destructible: false, blockTextures: [] };
+  }
+
   const Terrain = {
     generate(rng) {
+      const platforms = platformColumnIndexes();
+      const leftPlat = Math.min(...platforms);
+      const rightPlat = Math.max(...platforms);
       const columns = [];
       for (let i = 0; i < C.TERRAIN_COLUMNS; i++) {
-        if (i === 0 || i === C.TERRAIN_COLUMNS - 1) {
+        if (i === leftPlat || i === rightPlat) {
           columns.push(makePlatformColumn());
-        } else {
+        } else if (i > leftPlat && i < rightPlat) {
           columns.push(makeMiddleColumn(rng));
+        } else {
+          columns.push(makeEmptyColumn());
         }
       }
       return { columns };
