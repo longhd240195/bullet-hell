@@ -15,3 +15,22 @@ body {
   height: auto;
   touch-action: none;
 }
+
+.back-button {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 30;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(16, 20, 26, 0.72);
+  border: 1px solid #48d8d8;
+  color: #48d8d8;
+  font-family: system-ui, sans-serif;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.back-button:hover {
+  background: rgba(72, 216, 216, 0.18);
+}
