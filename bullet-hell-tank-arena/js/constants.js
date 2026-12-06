@@ -23,8 +23,8 @@
     TOUCH_STICK_DEADZONE: 10,
     TOUCH_STICK_VISUAL_RADIUS: 50,
     TOUCH_STICK_MARGIN: 90,
-    PLAYER_TINT: 'blue',
-    ENEMY_TINT: 'red'
+    PLAYER_TINT: '#2266ff',
+    ENEMY_TINT: '#ff2222'
   };
 
   root.BH = root.BH || {};

@@ -17,8 +17,9 @@
     });
   }
 
-  function tintedSource(name, sprite, tint) {
-    const key = name + '|' + tint;
+  function tintedSource(name, sprite, tint, mode) {
+    const tintMode = mode || 'replace';
+    const key = name + '|' + tint + '|' + tintMode;
     const cached = tintedCache[key];
     if (cached) return cached;
 
@@ -27,20 +28,35 @@
     canvas.height = sprite.h;
     const tintCtx = canvas.getContext('2d');
     tintCtx.drawImage(images[sprite.sheet], sprite.x, sprite.y, sprite.w, sprite.h, 0, 0, sprite.w, sprite.h);
-    tintCtx.globalCompositeOperation = 'source-atop';
-    tintCtx.fillStyle = tint;
-    tintCtx.fillRect(0, 0, sprite.w, sprite.h);
+
+    if (tintMode === 'additive') {
+      const overlay = document.createElement('canvas');
+      overlay.width = sprite.w;
+      overlay.height = sprite.h;
+      const octx = overlay.getContext('2d');
+      octx.drawImage(canvas, 0, 0);
+      octx.globalCompositeOperation = 'source-in';
+      octx.fillStyle = tint;
+      octx.fillRect(0, 0, sprite.w, sprite.h);
+      tintCtx.globalCompositeOperation = 'lighter';
+      tintCtx.drawImage(overlay, 0, 0);
+    } else {
+      tintCtx.globalCompositeOperation = 'source-atop';
+      tintCtx.fillStyle = tint;
+      tintCtx.fillRect(0, 0, sprite.w, sprite.h);
+    }
+
     tintedCache[key] = canvas;
     return canvas;
   }
 
-  function draw(ctx, name, x, y, angleRad, tint, scale) {
+  function draw(ctx, name, x, y, angleRad, tint, scale, tintMode) {
     const sprite = root.BH.Manifest.sprites[name];
     let source = images[sprite.sheet];
     let sx = sprite.x, sy = sprite.y;
 
     if (tint) {
-      source = tintedSource(name, sprite, tint);
+      source = tintedSource(name, sprite, tint, tintMode);
       sx = 0; sy = 0;
     }
 

@@ -85,10 +85,10 @@
     for (const e of enemies) {
       const angle = BH.Enemy.facingAngle(e);
       if (e.name === 'heli') {
-        BH.SpriteSheet.draw(ctx, 'enemy_heli_body', e.x, e.y, angle, C.ENEMY_TINT, C.UNIT_SPRITE_SCALE);
-        BH.SpriteSheet.draw(ctx, 'enemy_heli_rotor', e.x, e.y, e.elapsed * 10, C.ENEMY_TINT, C.UNIT_SPRITE_SCALE);
+        BH.SpriteSheet.draw(ctx, 'enemy_heli_body', e.x, e.y, angle, C.ENEMY_TINT, C.UNIT_SPRITE_SCALE, 'additive');
+        BH.SpriteSheet.draw(ctx, 'enemy_heli_rotor', e.x, e.y, e.elapsed * 10, C.ENEMY_TINT, C.UNIT_SPRITE_SCALE, 'additive');
       } else {
-        BH.SpriteSheet.draw(ctx, 'enemy_' + e.name, e.x, e.y, angle, C.ENEMY_TINT, C.UNIT_SPRITE_SCALE);
+        BH.SpriteSheet.draw(ctx, 'enemy_' + e.name, e.x, e.y, angle, C.ENEMY_TINT, C.UNIT_SPRITE_SCALE, 'additive');
       }
     }
   }
@@ -104,7 +104,7 @@
       ctx.restore();
     }
     if (BH.Player.shouldFlash(player)) return;
-    BH.SpriteSheet.draw(ctx, 'player_tank', player.x, player.y, BH.Player.aimAngle(player, BH.Input.state) + Math.PI / 2, C.PLAYER_TINT, C.UNIT_SPRITE_SCALE);
+    BH.SpriteSheet.draw(ctx, 'player_tank', player.x, player.y, BH.Player.aimAngle(player, BH.Input.state) + Math.PI / 2, C.PLAYER_TINT, C.UNIT_SPRITE_SCALE, 'additive');
   }
 
   function drawStick(zone) {
