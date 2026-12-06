@@ -150,7 +150,7 @@
     drawPlayer();
     drawEnemies();
     drawBullets();
-    for (const p of particles) BH.SpriteSheet.draw(ctx, p.spriteName, p.x, p.y, 0);
+    for (const p of particles) BH.SpriteSheet.draw(ctx, p.spriteName, p.x, p.y, 0, null, p.scale);
     BH.Hud.draw(ctx, player, game.score);
     drawTouchControls();
   }
@@ -178,7 +178,10 @@
       updateBullets(dt);
       const deathEvents = BH.Combat.resolve(player, bullets, enemies, dt);
       for (let i = bullets.length - 1; i >= 0; i--) {
-        if (!bullets[i].alive) bullets.splice(i, 1);
+        if (!bullets[i].alive) {
+          particles.push(...BH.Particles.spawnHitSpark(bullets[i].x, bullets[i].y));
+          bullets.splice(i, 1);
+        }
       }
 
       for (const death of deathEvents) {

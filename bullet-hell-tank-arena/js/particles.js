@@ -19,6 +19,22 @@
     return particles;
   }
 
+  function spawnHitSpark(x, y) {
+    const particles = [];
+    for (let i = 0; i < C.HIT_SPARK_COUNT; i++) {
+      const angle = (i / C.HIT_SPARK_COUNT) * 2 * Math.PI;
+      const v = Vector.fromAngle(angle, C.HIT_SPARK_SPEED);
+      particles.push({
+        x, y,
+        vx: v.x, vy: v.y,
+        life: C.HIT_SPARK_LIFE,
+        spriteName: 'explosion_burst',
+        scale: C.HIT_SPARK_SCALE
+      });
+    }
+    return particles;
+  }
+
   function update(particle, dt) {
     particle.x += particle.vx * dt;
     particle.y += particle.vy * dt;
@@ -29,7 +45,7 @@
     return particle.life <= 0;
   }
 
-  const Particles = { spawnExplosion, update, isDead };
+  const Particles = { spawnExplosion, spawnHitSpark, update, isDead };
 
   root.BH = root.BH || {};
   root.BH.Particles = Particles;

@@ -10,6 +10,17 @@ test('spawnExplosion returns PARTICLE_COUNT evenly-spaced particles', () => {
   assert.equal(ps[0].life, C.PARTICLE_LIFE);
 });
 
+test('spawnHitSpark returns HIT_SPARK_COUNT evenly-spaced, quick-lived burst particles', () => {
+  const ps = Particles.spawnHitSpark(5, 7);
+  assert.equal(ps.length, C.HIT_SPARK_COUNT);
+  assert.ok(Math.abs(ps[0].vx - C.HIT_SPARK_SPEED) < 1e-6 && Math.abs(ps[0].vy - 0) < 1e-6);
+  assert.equal(ps[0].life, C.HIT_SPARK_LIFE);
+  assert.equal(ps[0].spriteName, 'explosion_burst');
+  assert.equal(ps[0].scale, C.HIT_SPARK_SCALE);
+  assert.equal(ps[0].x, 5);
+  assert.equal(ps[0].y, 7);
+});
+
 test('update moves by velocity*dt and decays life', () => {
   const p = {x:0,y:0,vx:10,vy:0,life:0.4,spriteName:'explosion_smoke_1'};
   Particles.update(p, 0.1);

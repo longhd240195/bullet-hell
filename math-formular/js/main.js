@@ -157,7 +157,7 @@
 
     // Decorations intentionally omitted (DECORATION_COUNT = 0).
 
-    const columns = state.terrain.columns;
+    const columns = activeAnimation ? activeAnimation.renderColumns : state.terrain.columns;
     for (let colIndex = 0; colIndex < columns.length; colIndex++) {
       const col = columns[colIndex];
       const cx = columnCenterX(colIndex);
@@ -214,6 +214,9 @@
       return;
     }
     const value = formulaInput.value;
+    const preShotColumns = state.terrain.columns.map(function (col) {
+      return { height: col.height, destructible: col.destructible, blockTextures: col.blockTextures.slice() };
+    });
     const result = Combat.takeTurn(state, value);
     if (!result.ok) {
       showFormulaError(result.error);
@@ -229,6 +232,7 @@
       path: result.path,
       elapsed: 0,
       durationSec,
+      renderColumns: preShotColumns,
       afterward: function () {
         onShotResolved(result);
       }

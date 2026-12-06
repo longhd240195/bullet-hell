@@ -10,5 +10,10 @@ window.GAMES = [
     title: 'Formula Duel',
     path: 'math-formular/',
     description: 'Turn-based math-trajectory duel: type a y = f(x) formula each turn to arc a shot over destructible block-stack terrain at your opponent.'
+  },
+  {
+    title: 'Block Puzzle',
+    path: 'block-puzzle/',
+    description: 'Drag blocks onto a 7x7 grid to fill a row or column — a car drives across every line you clear.'
   }
 ];

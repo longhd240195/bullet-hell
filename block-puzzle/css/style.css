@@ -1,0 +1,96 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: #10141a;
+  color: #e8ecf0;
+  font-family: system-ui, sans-serif;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+#hud {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  font-size: 1.1rem;
+}
+
+#score-value {
+  font-weight: 700;
+  color: #ffd27a;
+}
+
+#game {
+  display: block;
+  background: #1c2430;
+  border: 2px solid #2a3442;
+  border-radius: 8px;
+  touch-action: none;
+}
+
+#game-over-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 20, 26, 0.82);
+  z-index: 10;
+}
+
+#game-over-overlay[hidden] {
+  display: none;
+}
+
+.game-over-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem 2.5rem;
+  background: #1c2430;
+  border: 2px solid #3a4a5c;
+  border-radius: 8px;
+  text-align: center;
+  max-width: 90vw;
+}
+
+#game-over-panel-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+#game-over-score {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #b8c4d0;
+}
+
+#play-again-button {
+  margin-top: 0.5rem;
+  padding: 0.6rem 1.5rem;
+  font-size: 1rem;
+  cursor: pointer;
+  border: none;
+  border-radius: 4px;
+  background: #5a7ab0;
+  color: #fff;
+}
+
+#play-again-button:hover {
+  background: #6b8bc4;
+}

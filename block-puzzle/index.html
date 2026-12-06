@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block Puzzle</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<h1>Block Puzzle</h1>
+<div id="hud">
+  <span>Score: <span id="score-value">0</span></span>
+</div>
+<canvas id="game"></canvas>
+<div id="game-over-overlay" hidden>
+  <div class="game-over-panel">
+    <p id="game-over-panel-title">Game Over</p>
+    <p id="game-over-score"></p>
+    <button id="play-again-button" type="button">Play Again</button>
+  </div>
+</div>
+<script src="js/constants.js"></script>
+<script src="assets/sprite-manifest.js"></script>
+<script src="js/shapes.js"></script>
+<script src="js/grid.js"></script>
+<script src="js/game.js"></script>
+<script src="js/car.js"></script>
+<script src="js/input.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
