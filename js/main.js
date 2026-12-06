@@ -9,6 +9,7 @@
   const bullets = [];
   const enemies = [];
   const particles = [];
+  const pickups = [];
   const spawnerState = BH.Spawner.create();
 
   let lastTime = null;
@@ -84,10 +85,20 @@
 
     for (const death of deathEvents) {
       particles.push(...BH.Particles.spawnExplosion(death.x, death.y));
+      const drop = BH.Pickup.maybeDrop(death.x, death.y, Math.random);
+      if (drop) pickups.push(drop);
     }
     for (const p of particles) BH.Particles.update(p, dt);
     for (let i = particles.length - 1; i >= 0; i--) {
       if (BH.Particles.isDead(particles[i])) particles.splice(i, 1);
+    }
+
+    for (let i = pickups.length - 1; i >= 0; i--) {
+      const pickup = pickups[i];
+      if (BH.Collision.circlesOverlap({ x: player.x, y: player.y, radius: C.PLAYER_RADIUS }, pickup)) {
+        BH.Pickup.applyEffect(pickup.type, player);
+        pickups.splice(i, 1);
+      }
     }
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -95,6 +106,7 @@
     drawBullets();
     BH.SpriteSheet.draw(ctx, 'player_tank', player.x, player.y, BH.Player.aimAngle(player, BH.Input.state));
     for (const p of particles) BH.SpriteSheet.draw(ctx, p.spriteName, p.x, p.y, 0);
+    for (const p of pickups) BH.SpriteSheet.draw(ctx, 'pickup_' + p.type, p.x, p.y, 0);
 
     requestAnimationFrame(frame);
   }

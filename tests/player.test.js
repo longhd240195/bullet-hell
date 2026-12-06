@@ -28,3 +28,13 @@ test('aimAngle points toward the mouse', () => {
   assert.ok(Math.abs(Player.aimAngle(state, {mouseX:100, mouseY:0})) < 1e-9);
   assert.ok(Math.abs(Player.aimAngle(state, {mouseX:0, mouseY:100}) - Math.PI/2) < 1e-9);
 });
+
+test('speedBoostTimer increases movement speed by the configured multiplier', () => {
+  const state = Player.create();
+  state.speedBoostTimer = 1.0;
+  const input = {up:true,down:false,left:false,right:false,mouseX:0,mouseY:0};
+  const bounds = {width:960, height:720};
+  const startY = state.y;
+  Player.update(state, input, 0.5, bounds);
+  assert.ok(Math.abs(state.y - (startY - C.PLAYER_SPEED*C.SPEED_BOOST_MULTIPLIER*0.5)) < 1e-6);
+});

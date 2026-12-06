@@ -52,3 +52,11 @@ test('a dead enemy is removed and reported in the death-events array exactly onc
   assert.equal(enemies.length, 0);
   assert.deepEqual(deaths, [{x:100, y:100}]);
 });
+
+test('shieldTimer blocks damage the same way invincibleTimer does', () => {
+  const player = Player.create();
+  player.x = 0; player.y = 0; player.shieldTimer = 1.0;
+  const b = Bullet.spawn('enemy', 0, 0, {x:0,y:0}, 1, 'bullet_enemy_round');
+  Combat.resolve(player, [b], [], 0.016);
+  assert.equal(player.hp, 5);
+});
