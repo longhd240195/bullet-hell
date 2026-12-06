@@ -8,6 +8,7 @@
   const player = BH.Player.create();
   const bullets = [];
   const enemies = [];
+  const particles = [];
   const spawnerState = BH.Spawner.create();
 
   let lastTime = null;
@@ -76,15 +77,24 @@
     updateSpawner(dt);
     updateEnemies(dt);
     updateBullets(dt);
-    BH.Combat.resolve(player, bullets, enemies, dt);
+    const deathEvents = BH.Combat.resolve(player, bullets, enemies, dt);
     for (let i = bullets.length - 1; i >= 0; i--) {
       if (!bullets[i].alive) bullets.splice(i, 1);
+    }
+
+    for (const death of deathEvents) {
+      particles.push(...BH.Particles.spawnExplosion(death.x, death.y));
+    }
+    for (const p of particles) BH.Particles.update(p, dt);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      if (BH.Particles.isDead(particles[i])) particles.splice(i, 1);
     }
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawEnemies();
     drawBullets();
     BH.SpriteSheet.draw(ctx, 'player_tank', player.x, player.y, BH.Player.aimAngle(player, BH.Input.state));
+    for (const p of particles) BH.SpriteSheet.draw(ctx, p.spriteName, p.x, p.y, 0);
 
     requestAnimationFrame(frame);
   }
