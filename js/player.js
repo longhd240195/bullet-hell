@@ -15,12 +15,17 @@
   }
 
   function update(state, inputState, dt, bounds) {
-    let dir = { x: 0, y: 0 };
-    if (inputState.up) dir.y -= 1;
-    if (inputState.down) dir.y += 1;
-    if (inputState.left) dir.x -= 1;
-    if (inputState.right) dir.x += 1;
-    if (dir.x !== 0 || dir.y !== 0) dir = Vector.normalize(dir);
+    let dir;
+    if (inputState.moveVector) {
+      dir = inputState.moveVector;
+    } else {
+      dir = { x: 0, y: 0 };
+      if (inputState.up) dir.y -= 1;
+      if (inputState.down) dir.y += 1;
+      if (inputState.left) dir.x -= 1;
+      if (inputState.right) dir.x += 1;
+      if (dir.x !== 0 || dir.y !== 0) dir = Vector.normalize(dir);
+    }
 
     const currentSpeed = state.speedBoostTimer > 0 ? C.PLAYER_SPEED * C.SPEED_BOOST_MULTIPLIER : C.PLAYER_SPEED;
     state.x += dir.x * currentSpeed * dt;
@@ -38,6 +43,9 @@
   }
 
   function aimAngle(state, inputState) {
+    if (inputState.aimVector) {
+      return Math.atan2(inputState.aimVector.y, inputState.aimVector.x);
+    }
     return Math.atan2(inputState.mouseY - state.y, inputState.mouseX - state.x);
   }
 

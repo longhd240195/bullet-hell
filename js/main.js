@@ -27,6 +27,9 @@
   window.addEventListener('mousedown', () => {
     if (game.mode === 'gameover') resetWorld();
   });
+  window.addEventListener('touchstart', () => {
+    if (game.mode === 'gameover') resetWorld();
+  });
 
   let lastTime = null;
 
@@ -34,8 +37,8 @@
     if (BH.Input.state.firing && player.fireTimer <= 0) {
       const speed = C.PLAYER_BULLET_SPEED;
       const cooldown = player.speedBoostTimer > 0 ? C.PLAYER_FIRE_COOLDOWN / C.FIRE_RATE_BOOST_MULTIPLIER : C.PLAYER_FIRE_COOLDOWN;
-      const target = { x: BH.Input.state.mouseX, y: BH.Input.state.mouseY };
-      const vel = BH.Patterns.aimed(player, target, speed);
+      const angle = BH.Player.aimAngle(player, BH.Input.state);
+      const vel = BH.Vector.fromAngle(angle, speed);
       bullets.push(BH.Bullet.spawn('player', player.x, player.y, vel, C.PLAYER_BULLET_DAMAGE, 'bullet_player'));
       player.fireTimer = cooldown;
     }
@@ -103,6 +106,31 @@
     BH.SpriteSheet.draw(ctx, 'player_tank', player.x, player.y, BH.Player.aimAngle(player, BH.Input.state) + Math.PI / 2, null, C.UNIT_SPRITE_SCALE);
   }
 
+  function drawTouchControls() {
+    const r = C.TOUCH_STICK_VISUAL_RADIUS;
+    for (const id in BH.Input.activeTouches) {
+      const touch = BH.Input.activeTouches[id];
+      const dx = touch.current.x - touch.anchor.x;
+      const dy = touch.current.y - touch.anchor.y;
+      const dist = Math.min(Math.hypot(dx, dy), r);
+      const angle = Math.atan2(dy, dx);
+      const knobX = touch.anchor.x + Math.cos(angle) * dist;
+      const knobY = touch.anchor.y + Math.sin(angle) * dist;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(touch.anchor.x, touch.anchor.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.beginPath();
+      ctx.arc(knobX, knobY, r / 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function drawWorld() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const s of scenery) BH.SpriteSheet.draw(ctx, s.name, s.x, s.y, 0);
@@ -112,6 +140,7 @@
     drawBullets();
     for (const p of particles) BH.SpriteSheet.draw(ctx, p.spriteName, p.x, p.y, 0);
     BH.Hud.draw(ctx, player, game.score);
+    drawTouchControls();
   }
 
   function drawGameOverOverlay() {

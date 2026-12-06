@@ -29,6 +29,23 @@ test('aimAngle points toward the mouse', () => {
   assert.ok(Math.abs(Player.aimAngle(state, {mouseX:0, mouseY:100}) - Math.PI/2) < 1e-9);
 });
 
+test('aimAngle uses the touch aimVector direction when present, ignoring mouse position', () => {
+  const state = Player.create();
+  state.x = 500; state.y = 500; // far from mouseX/mouseY below, must not affect the result
+  const angle = Player.aimAngle(state, {mouseX:0, mouseY:0, aimVector:{x:0, y:1}});
+  assert.ok(Math.abs(angle - Math.PI/2) < 1e-9);
+});
+
+test('a touch moveVector drives movement directly, overriding keyboard booleans', () => {
+  const state = Player.create();
+  const bounds = {width: C.CANVAS_WIDTH, height: C.CANVAS_HEIGHT};
+  const startX = state.x, startY = state.y;
+  const input = {up:true, down:false, left:false, right:false, mouseX:0, mouseY:0, moveVector:{x:1, y:0}};
+  Player.update(state, input, 0.5, bounds);
+  assert.ok(Math.abs(state.x - (startX + C.PLAYER_SPEED*0.5)) < 1e-9);
+  assert.ok(Math.abs(state.y - startY) < 1e-9); // the "up" boolean is ignored
+});
+
 test('shouldFlash alternates in fixed intervals while invincible, off once the window ends', () => {
   const state = Player.create();
   state.invincibleTimer = C.FLASH_INTERVAL * 0.5; // first interval: visible
