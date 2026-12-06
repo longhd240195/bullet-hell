@@ -48,12 +48,12 @@ body {
   cursor: pointer;
   border: none;
   border-radius: 4px;
-  background: #5a7ab0;
+  background: #48d8d8;
   color: #fff;
 }
 
 #fire-button:hover {
-  background: #6b8bc4;
+  background: #6fe3e3;
 }
 
 #formula-error {
@@ -119,10 +119,10 @@ body {
   cursor: pointer;
   border: none;
   border-radius: 4px;
-  background: #5a7ab0;
+  background: #48d8d8;
   color: #fff;
 }
 
 #play-again-button:hover {
-  background: #6b8bc4;
+  background: #6fe3e3;
 }
