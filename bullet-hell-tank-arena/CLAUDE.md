@@ -23,5 +23,5 @@ A top-down bullet-hell tank arena, built from scratch with vanilla Canvas2D — 
 - `index.html` loads every `js/` file via plain `<script>` tags in a fixed dependency order — no ES modules, no `fetch()` of local files (both are blocked on `file://`).
 - `js/constants.js` holds every tuned numeric value, named — no magic numbers elsewhere.
 - `js/main.js` is the only browser-only glue file (the `requestAnimationFrame` loop and DOM wiring); almost everything else is pure, unit-tested logic (entities, combat, spawning, input math).
-- `js/sprites.js` draws from the manifest, supports runtime tinting (additive blue/red wash on player/enemies, replace-tint orange on enemy bullets) and a draw-time scale factor.
+- `js/sprites.js` draws from the manifest, supports runtime tinting (multiply blue/red into white on player/enemies, replace-tint orange on enemy bullets) and a draw-time scale factor.
 - See `docs/design.md` for the full design spec and `docs/superpowers/plans/` for the original TDD implementation plan.

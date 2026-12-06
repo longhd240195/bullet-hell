@@ -7,6 +7,6 @@ test('core constants are pinned as specified', () => {
   assert.equal(C.CANVAS_HEIGHT, 720);
   assert.equal(C.PLAYER_MAX_HP, 5);
   assert.equal(C.PLAYER_RADIUS, 28);
-  assert.equal(C.PLAYER_TINT, '#2266ff');
-  assert.equal(C.ENEMY_TINT, '#ff2222');
+  assert.equal(C.PLAYER_TINT, '#6699ff');
+  assert.equal(C.ENEMY_TINT, '#ff6666');
 });

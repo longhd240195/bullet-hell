@@ -30,6 +30,7 @@
     tintCtx.drawImage(images[sprite.sheet], sprite.x, sprite.y, sprite.w, sprite.h, 0, 0, sprite.w, sprite.h);
 
     if (tintMode === 'additive') {
+      // Multiply = tint into white (light areas pick up the color, black stays black).
       const overlay = document.createElement('canvas');
       overlay.width = sprite.w;
       overlay.height = sprite.h;
@@ -38,7 +39,7 @@
       octx.globalCompositeOperation = 'source-in';
       octx.fillStyle = tint;
       octx.fillRect(0, 0, sprite.w, sprite.h);
-      tintCtx.globalCompositeOperation = 'lighter';
+      tintCtx.globalCompositeOperation = 'multiply';
       tintCtx.drawImage(overlay, 0, 0);
     } else {
       tintCtx.globalCompositeOperation = 'source-atop';
