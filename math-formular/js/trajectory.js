@@ -21,17 +21,21 @@
   function resolveShot(fn, shooter, opponent, terrainState, direction) {
     const mathStep = C.SAMPLE_STEP_PX / C.PIXELS_PER_UNIT;
     let mathX = mathStep;
-    // Always root the path at the shooter's body center so preview/trace
-    // leave the character, even when fn(0) is far from 0.
+    // Always root the path at the shooter's body center.
+    // Force constant term to 0: plot y_eff = fn(x) - fn(0) so `-x^2+5`
+    // leaves the character instead of jumping up by 5 units at launch.
     const path = [{ x: shooter.x, y: shooter.y }];
+    const rawY0 = fn(0);
+    const y0 = Number.isFinite(rawY0) ? rawY0 : 0;
     const r2 = C.CHARACTER_RADIUS * C.CHARACTER_RADIUS;
     for (let i = 0; i < C.MAX_SAMPLES; i++) {
       const canvasX = shooter.x + direction * mathX * C.PIXELS_PER_UNIT;
       if (canvasX < -C.ARENA_MARGIN_PX || canvasX > C.CANVAS_WIDTH + C.ARENA_MARGIN_PX) {
         return { outcome: 'miss', path, hitColumnIndex: null };
       }
-      const y = fn(mathX);
-      if (!Number.isFinite(y)) return { outcome: 'miss', path, hitColumnIndex: null };
+      const rawY = fn(mathX);
+      if (!Number.isFinite(rawY)) return { outcome: 'miss', path, hitColumnIndex: null };
+      const y = rawY - y0;
       const canvasY = shooter.y - y * C.PIXELS_PER_UNIT;
       const prev = path[path.length - 1];
       path.push({ x: canvasX, y: canvasY });

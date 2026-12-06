@@ -36,6 +36,7 @@ test('a flat shot into a tall middle stack is blocked, not a hit or a pass-throu
 });
 
 test('a shot that exits the arena horizontally with no target in range is a miss', () => {
+  // Constant offsets are zeroed (c=0), so a pure constant is a flat shot at launch height.
   const result = Trajectory.resolveShot(() => 10, shooter, { x: -9999, y: -9999 }, flatTerrain(), 1);
   assert.equal(result.outcome, 'miss');
   assert.equal(result.hitColumnIndex, null);
@@ -49,19 +50,22 @@ test('a formula producing a non-finite value resolves as an immediate miss, not 
   assert.deepEqual(result.path[0], { x: shooter.x, y: shooter.y });
 });
 
-test('path always roots at the shooter body center', () => {
-  const result = Trajectory.resolveShot(() => 5, shooter, { x: -9999, y: -9999 }, flatTerrain(), 1);
+test('path always roots at the shooter body center and ignores constant offset', () => {
+  const result = Trajectory.resolveShot((x) => -x * x + 5, shooter, { x: -9999, y: -9999 }, flatTerrain(), 1);
   assert.deepEqual(result.path[0], { x: shooter.x, y: shooter.y });
+  // With c forced to 0, early samples stay near launch height (not +5 units up).
+  assert.ok(Math.abs(result.path[1].y - shooter.y) < C.PIXELS_PER_UNIT);
 });
 
 test('a formula that flies far above the arena resolves as a miss once past the y margin', () => {
-  const result = Trajectory.resolveShot(() => 1000, shooter, opponent, flatTerrain(), 1);
+  // Must grow with x — a pure constant is zeroed to a flat shot.
+  const result = Trajectory.resolveShot((x) => 1000 * (x + 1), shooter, opponent, flatTerrain(), 1);
   assert.equal(result.outcome, 'miss');
   assert.ok(result.path.length >= 1);
 });
 
 test('a steep instant dive ignores the shooter\'s own platform column but is still blocked by solid ground in the very next column', () => {
-  const result = Trajectory.resolveShot(() => -10, shooter, opponent, flatTerrain(), 1);
+  const result = Trajectory.resolveShot((x) => -10 * x, shooter, opponent, flatTerrain(), 1);
   assert.equal(result.outcome, 'blocked');
   assert.equal(result.hitColumnIndex, 1);
 });

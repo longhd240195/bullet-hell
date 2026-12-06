@@ -52,7 +52,8 @@ test('a blocked shot destroys exactly one block in the hit column and passes the
 
 test('a miss passes the turn and still counts the shot', () => {
   const state = flatState();
-  const result = Combat.takeTurn(state, '1000');
+  // Pure constants are zeroed at launch; use a rising curve to leave the arena.
+  const result = Combat.takeTurn(state, '50*x');
   assert.equal(result.ok, true);
   assert.equal(result.outcome, 'miss');
   assert.equal(state.turn, 1);
