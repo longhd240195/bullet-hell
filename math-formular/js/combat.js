@@ -23,12 +23,12 @@
 
       const shooterPos = {
         x: shooterDef.columnIndex * C.BLOCK_SIZE + C.BLOCK_SIZE / 2,
-        y: Terrain.topY(shooterCol),
+        y: Terrain.characterCenterY(shooterCol),
         columnIndex: shooterDef.columnIndex
       };
       const opponentPos = {
         x: opponentDef.columnIndex * C.BLOCK_SIZE + C.BLOCK_SIZE / 2,
-        y: Terrain.topY(opponentCol) - C.CHARACTER_RADIUS,
+        y: Terrain.characterCenterY(opponentCol),
         columnIndex: opponentDef.columnIndex
       };
 

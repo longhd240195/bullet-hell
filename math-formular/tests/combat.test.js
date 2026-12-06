@@ -24,8 +24,7 @@ test('a parse error does not consume a turn or a shot', () => {
 
 test('a valid shot that hits ends the game, crediting the shooter, and counts the shot', () => {
   const state = flatState();
-  const hitValue = C.CHARACTER_RADIUS / C.PIXELS_PER_UNIT;
-  const result = Combat.takeTurn(state, String(hitValue));
+  const result = Combat.takeTurn(state, '0');
   assert.equal(result.ok, true);
   assert.equal(result.outcome, 'hit');
   assert.equal(result.gameOver, true);

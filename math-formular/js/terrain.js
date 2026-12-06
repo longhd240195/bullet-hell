@@ -35,6 +35,10 @@
       return C.GROUND_Y - column.height * C.BLOCK_SIZE;
     },
 
+    characterCenterY(column) {
+      return C.GROUND_Y - column.height * C.BLOCK_SIZE - C.CHARACTER_DRAW_SIZE / 2;
+    },
+
     destroyTopBlock(state, columnIndex) {
       const col = state.columns[columnIndex];
       if (!col.destructible || col.height === 0) {

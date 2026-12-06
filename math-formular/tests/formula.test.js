@@ -58,3 +58,16 @@ test('malformed input is rejected with an error, not a throw', () => {
     assert.equal(typeof c.error, 'string');
   }
 });
+test('optional leading "y =" is accepted, case-insensitively and with spaces', () => {
+  assert.ok(Math.abs(fnOf('y=-x^2+3')(1) - 2) < 1e-9);
+  assert.ok(Math.abs(fnOf('  Y = x*2')(3) - 6) < 1e-9);
+});
+
+test('identifiers and functions are case-insensitive', () => {
+  assert.ok(Math.abs(fnOf('Sin(X)')(0)) < 1e-9);
+  assert.ok(Math.abs(fnOf('PI')() - Math.PI) < 1e-9);
+});
+
+test('a bare "y" is still an unknown identifier', () => {
+  assert.equal(Formula.compile('y').ok, false);
+});

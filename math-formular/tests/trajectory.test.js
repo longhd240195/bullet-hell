@@ -16,12 +16,13 @@ function flatTerrain(overrides = {}) {
   return { columns };
 }
 
-const shooter = { x: 30, y: C.GROUND_Y - C.PLATFORM_COLUMN_HEIGHT * C.BLOCK_SIZE, columnIndex: 0 };
-const opponentFeetY = C.GROUND_Y - C.PLATFORM_COLUMN_HEIGHT * C.BLOCK_SIZE;
-const opponent = { x: 870, y: opponentFeetY - C.CHARACTER_RADIUS };
+const platformTopY = C.GROUND_Y - C.PLATFORM_COLUMN_HEIGHT * C.BLOCK_SIZE;
+const centerY = platformTopY - C.CHARACTER_DRAW_SIZE / 2;
+const shooter = { x: 30, y: centerY, columnIndex: 0 };
+const opponent = { x: 870, y: centerY, columnIndex: C.TERRAIN_COLUMNS - 1 };
 
 test('a flat shot aimed exactly at the opponent height scores a hit over clear terrain', () => {
-  const fn = () => C.CHARACTER_RADIUS / C.PIXELS_PER_UNIT;
+  const fn = () => 0;
   const result = Trajectory.resolveShot(fn, shooter, opponent, flatTerrain(), 1);
   assert.equal(result.outcome, 'hit');
   assert.equal(result.hitColumnIndex, null);
@@ -58,8 +59,8 @@ test('a steep instant dive ignores the shooter\'s own platform column but is sti
   assert.equal(result.hitColumnIndex, 1);
 });
 
-test('a flat shot that clips the opponent\'s own platform edge is blocked there, never a hit, even though the platform is non-destructible', () => {
-  const result = Trajectory.resolveShot(() => 0, shooter, opponent, flatTerrain(), 1);
+test('a shot dipping onto the opponent platform edge is blocked there, never a hit, even though the platform is non-destructible', () => {
+  const result = Trajectory.resolveShot((x) => (x < 20 ? 0 : -3), shooter, { x: -9999, y: -9999 }, flatTerrain(), 1);
   assert.equal(result.outcome, 'blocked');
   assert.equal(result.hitColumnIndex, C.TERRAIN_COLUMNS - 1);
 });
@@ -74,4 +75,12 @@ test('pointAtProgress interpolates along the path by arc length', () => {
 test('pointAtProgress handles degenerate paths', () => {
   assert.deepEqual(Trajectory.pointAtProgress([], 0.5), { x: 0, y: 0 });
   assert.deepEqual(Trajectory.pointAtProgress([{ x: 5, y: 5 }], 0.5), { x: 5, y: 5 });
+});
+
+test('a steep high-frequency curve crossing the opponent is not skipped between samples', () => {
+  // amplitude 6 units (240px) oscillating fast: consecutive samples jump far more than the hit radius
+  const fn = (x) => 6 * Math.sin(x * 40);
+  const target = { x: 400, y: centerY };
+  const result = Trajectory.resolveShot(fn, shooter, target, flatTerrain(), 1);
+  assert.equal(result.outcome, 'hit');
 });

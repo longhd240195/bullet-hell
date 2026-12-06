@@ -224,7 +224,7 @@
         if (typeof text !== 'string') {
           return { ok: false, error: 'expected a string' };
         }
-        const lex = tokenize(text);
+        const lex = tokenize(text.toLowerCase().replace(/^\s*y\s*=/, ''));
         if (lex.error) {
           return { ok: false, error: lex.error };
         }

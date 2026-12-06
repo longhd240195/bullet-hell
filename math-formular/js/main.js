@@ -104,7 +104,7 @@
       const player = state.players[p];
       const col = columns[player.columnIndex];
       const x = columnCenterX(player.columnIndex);
-      const y = Terrain.topY(col) - C.CHARACTER_DRAW_SIZE / 2;
+      const y = Terrain.characterCenterY(col);
       BH.SpriteSheet.draw(ctx, player.sprite, x, y, C.CHARACTER_DRAW_SIZE);
     }
 
@@ -166,7 +166,7 @@
       if (activeAnimation.durationSec > 0) {
         progress = Math.min(1, activeAnimation.elapsed / activeAnimation.durationSec);
       }
-      markerPoint = Trajectory.pointAtProgress(activeAnimation.path, progress);
+      markerPoint = activeAnimation.path.length > 0 ? Trajectory.pointAtProgress(activeAnimation.path, progress) : null;
       if (progress >= 1) {
         const afterward = activeAnimation.afterward;
         activeAnimation = null;
