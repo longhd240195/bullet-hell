@@ -5,14 +5,28 @@
   const bounds = { width: C.CANVAS_WIDTH, height: C.CANVAS_HEIGHT };
 
   BH.Input.attach(canvas);
-  const player = BH.Player.create();
-  const bullets = [];
-  const enemies = [];
-  const particles = [];
-  const pickups = [];
   const scenery = BH.Scenery.generate(bounds, C.SCENERY_PROP_COUNT, Math.random);
-  const spawnerState = BH.Spawner.create();
-  let score = 0;
+
+  let player, bullets, enemies, particles, pickups, spawnerState, game;
+
+  function resetWorld() {
+    player = BH.Player.create();
+    bullets = [];
+    enemies = [];
+    particles = [];
+    pickups = [];
+    spawnerState = BH.Spawner.create();
+    game = BH.Game.create();
+  }
+
+  resetWorld();
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyR' && game.mode === 'gameover') resetWorld();
+  });
+  window.addEventListener('mousedown', () => {
+    if (game.mode === 'gameover') resetWorld();
+  });
 
   let lastTime = null;
 
@@ -71,39 +85,7 @@
     }
   }
 
-  function frame(timestamp) {
-    const dt = lastTime === null ? 0 : (timestamp - lastTime) / 1000;
-    lastTime = timestamp;
-
-    BH.Player.update(player, BH.Input.state, dt, bounds);
-    updatePlayerFiring(dt);
-    updateSpawner(dt);
-    updateEnemies(dt);
-    updateBullets(dt);
-    const deathEvents = BH.Combat.resolve(player, bullets, enemies, dt);
-    for (let i = bullets.length - 1; i >= 0; i--) {
-      if (!bullets[i].alive) bullets.splice(i, 1);
-    }
-
-    for (const death of deathEvents) {
-      particles.push(...BH.Particles.spawnExplosion(death.x, death.y));
-      const drop = BH.Pickup.maybeDrop(death.x, death.y, Math.random);
-      if (drop) pickups.push(drop);
-      score += 10;
-    }
-    for (const p of particles) BH.Particles.update(p, dt);
-    for (let i = particles.length - 1; i >= 0; i--) {
-      if (BH.Particles.isDead(particles[i])) particles.splice(i, 1);
-    }
-
-    for (let i = pickups.length - 1; i >= 0; i--) {
-      const pickup = pickups[i];
-      if (BH.Collision.circlesOverlap({ x: player.x, y: player.y, radius: C.PLAYER_RADIUS }, pickup)) {
-        BH.Pickup.applyEffect(pickup.type, player);
-        pickups.splice(i, 1);
-      }
-    }
-
+  function drawWorld() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const s of scenery) BH.SpriteSheet.draw(ctx, s.name, s.x, s.y, 0);
     drawEnemies();
@@ -111,7 +93,60 @@
     BH.SpriteSheet.draw(ctx, 'player_tank', player.x, player.y, BH.Player.aimAngle(player, BH.Input.state));
     for (const p of particles) BH.SpriteSheet.draw(ctx, p.spriteName, p.x, p.y, 0);
     for (const p of pickups) BH.SpriteSheet.draw(ctx, 'pickup_' + p.type, p.x, p.y, 0);
-    BH.Hud.draw(ctx, player, score);
+    BH.Hud.draw(ctx, player, game.score);
+  }
+
+  function drawGameOverOverlay() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '28px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Game Over — Score: ' + game.score + ' — press R to restart', canvas.width / 2, canvas.height / 2);
+    ctx.textAlign = 'left';
+  }
+
+  function frame(timestamp) {
+    const dt = lastTime === null ? 0 : (timestamp - lastTime) / 1000;
+    lastTime = timestamp;
+
+    if (game.mode === 'playing') {
+      BH.Player.update(player, BH.Input.state, dt, bounds);
+      updatePlayerFiring(dt);
+      updateSpawner(dt);
+      updateEnemies(dt);
+      updateBullets(dt);
+      const deathEvents = BH.Combat.resolve(player, bullets, enemies, dt);
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        if (!bullets[i].alive) bullets.splice(i, 1);
+      }
+
+      for (const death of deathEvents) {
+        particles.push(...BH.Particles.spawnExplosion(death.x, death.y));
+        const drop = BH.Pickup.maybeDrop(death.x, death.y, Math.random);
+        if (drop) pickups.push(drop);
+        BH.Game.addScore(game, 10);
+      }
+      for (const p of particles) BH.Particles.update(p, dt);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        if (BH.Particles.isDead(particles[i])) particles.splice(i, 1);
+      }
+
+      for (let i = pickups.length - 1; i >= 0; i--) {
+        const pickup = pickups[i];
+        if (BH.Collision.circlesOverlap({ x: player.x, y: player.y, radius: C.PLAYER_RADIUS }, pickup)) {
+          BH.Pickup.applyEffect(pickup.type, player);
+          pickups.splice(i, 1);
+        }
+      }
+
+      if (BH.Game.isGameOver(player.hp)) game.mode = 'gameover';
+
+      drawWorld();
+    } else {
+      drawWorld();
+      drawGameOverOverlay();
+    }
 
     requestAnimationFrame(frame);
   }
