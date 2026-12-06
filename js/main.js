@@ -7,6 +7,8 @@
   BH.Input.attach(canvas);
   const player = BH.Player.create();
   const bullets = [];
+  const enemies = [];
+  const spawnerState = BH.Spawner.create();
 
   let lastTime = null;
 
@@ -34,15 +36,49 @@
     }
   }
 
+  function updateSpawner(dt) {
+    const spawns = BH.Spawner.update(spawnerState, dt, bounds, Math.random);
+    for (const s of spawns) {
+      enemies.push(BH.Enemy.create(s.archetype, s.x, s.y));
+    }
+  }
+
+  function updateEnemies(dt) {
+    for (const e of enemies) {
+      BH.Enemy.update(e, player, dt);
+      if (BH.Enemy.wantsToFire(e)) {
+        const shots = BH.Enemy.fireBullets(e, player);
+        for (const shot of shots) {
+          bullets.push(BH.Bullet.spawn('enemy', e.x, e.y, shot.velocity, C.ENEMY_BULLET_DAMAGE, shot.spriteName));
+        }
+        e.fireTimer = BH.Enemy.archetypes[e.name].fireCooldown;
+      }
+    }
+  }
+
+  function drawEnemies() {
+    for (const e of enemies) {
+      if (e.name === 'heli') {
+        BH.SpriteSheet.draw(ctx, 'enemy_heli_body', e.x, e.y, 0);
+        BH.SpriteSheet.draw(ctx, 'enemy_heli_rotor', e.x, e.y, e.elapsed * 10);
+      } else {
+        BH.SpriteSheet.draw(ctx, 'enemy_' + e.name, e.x, e.y, 0);
+      }
+    }
+  }
+
   function frame(timestamp) {
     const dt = lastTime === null ? 0 : (timestamp - lastTime) / 1000;
     lastTime = timestamp;
 
     BH.Player.update(player, BH.Input.state, dt, bounds);
     updatePlayerFiring(dt);
+    updateSpawner(dt);
+    updateEnemies(dt);
     updateBullets(dt);
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawEnemies();
     drawBullets();
     BH.SpriteSheet.draw(ctx, 'player_tank', player.x, player.y, BH.Player.aimAngle(player, BH.Input.state));
 
