@@ -12,15 +12,41 @@
   };
 
   function create(name, x, y) {
+    let spawnX = x, spawnY = y;
+    if (name === 'gunboat') {
+      spawnX = Math.min(Math.max(x, C.GUNBOAT_PATROL_MIN_X), C.GUNBOAT_PATROL_MAX_X);
+      spawnY = Math.min(Math.max(y, C.GUNBOAT_Y_MARGIN), C.CANVAS_HEIGHT - C.GUNBOAT_Y_MARGIN);
+    }
     return {
-      name, x, y,
+      name, x: spawnX, y: spawnY,
       hp: archetypes[name].hp,
-      spawnX: x, spawnY: y,
+      spawnX, spawnY,
       elapsed: 0,
       fireTimer: archetypes[name].fireCooldown,
       holding: false,
       vx: archetypes[name].speed
     };
+  }
+
+  function isOffscreen(state, bounds, margin) {
+    return state.x < -margin || state.x > bounds.width + margin ||
+      state.y < -margin || state.y > bounds.height + margin;
+  }
+
+  function facingAngle(state) {
+    if (state.name === 'gunboat') {
+      return Math.atan2(0, state.vx) + Math.PI / 2;
+    }
+    if (state.name === 'heli' && !state.holding && state.holdPoint) {
+      const toHold = Vector.sub(state.holdPoint, state);
+      if (Vector.length(toHold) > 0) {
+        return Math.atan2(toHold.y, toHold.x) + Math.PI / 2;
+      }
+    }
+    if (state.heading) {
+      return Math.atan2(state.heading.y, state.heading.x) + Math.PI / 2;
+    }
+    return Math.PI / 2;
   }
 
   function update(state, playerPos, dt) {
@@ -68,8 +94,8 @@
       }
     } else if (state.name === 'gunboat') {
       state.x += state.vx * dt;
-      if (state.x > 860) { state.x = 860; state.vx = -Math.abs(state.vx); }
-      if (state.x < 100) { state.x = 100; state.vx = Math.abs(state.vx); }
+      if (state.x > C.GUNBOAT_PATROL_MAX_X) { state.x = C.GUNBOAT_PATROL_MAX_X; state.vx = -Math.abs(state.vx); }
+      if (state.x < C.GUNBOAT_PATROL_MIN_X) { state.x = C.GUNBOAT_PATROL_MIN_X; state.vx = Math.abs(state.vx); }
       state.y = state.spawnY;
     }
 
@@ -93,13 +119,9 @@
       case 'heli':
         return Patterns.circleBurst(C.ENEMY_BULLET_SPEED, 10)
           .map((v) => ({ velocity: v, spriteName: 'bullet_enemy_round' }));
-      case 'gunboat': {
-        const v = Patterns.aimed(pos, playerPos, C.ENEMY_BULLET_SPEED);
-        return [
-          { velocity: v, spriteName: 'bullet_enemy_round' },
-          { velocity: v, spriteName: 'bullet_enemy_round' }
-        ];
-      }
+      case 'gunboat':
+        return Patterns.spread(pos, playerPos, C.ENEMY_BULLET_SPEED, 2, C.GUNBOAT_SHOT_SPREAD)
+          .map((v) => ({ velocity: v, spriteName: 'bullet_enemy_round' }));
       default:
         return [];
     }
@@ -113,7 +135,7 @@
     return state.hp <= 0;
   }
 
-  const Enemy = { archetypes, create, update, wantsToFire, fireBullets, applyDamage, isDead };
+  const Enemy = { archetypes, create, update, wantsToFire, fireBullets, applyDamage, isDead, isOffscreen, facingAngle };
 
   root.BH = root.BH || {};
   root.BH.Enemy = Enemy;

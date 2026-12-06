@@ -29,6 +29,16 @@ test('aimAngle points toward the mouse', () => {
   assert.ok(Math.abs(Player.aimAngle(state, {mouseX:0, mouseY:100}) - Math.PI/2) < 1e-9);
 });
 
+test('shouldFlash alternates in fixed intervals while invincible, off once the window ends', () => {
+  const state = Player.create();
+  state.invincibleTimer = C.FLASH_INTERVAL * 0.5; // first interval: visible
+  assert.equal(Player.shouldFlash(state), false);
+  state.invincibleTimer = C.FLASH_INTERVAL * 1.5; // second interval: hidden
+  assert.equal(Player.shouldFlash(state), true);
+  state.invincibleTimer = 0;
+  assert.equal(Player.shouldFlash(state), false);
+});
+
 test('speedBoostTimer increases movement speed by the configured multiplier', () => {
   const state = Player.create();
   state.speedBoostTimer = 1.0;

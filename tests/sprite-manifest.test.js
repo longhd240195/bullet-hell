@@ -15,6 +15,14 @@ test('manifest has both sheets with known dimensions', () => {
   assert.equal(manifest.sheets.units.height, 640);
 });
 
+test('pickup_shield and pickup_speed point at the shield/lightning icons, not the explosion-smoke puffs', () => {
+  // Regression test for a review finding: these two entries pointed at
+  // explosion_smoke-row crops (531,449,42,63) and (595,455,27,46). The real
+  // icons, confirmed by rendering the crops, sit one row up at y=334/335.
+  assert.deepEqual(manifest.sprites.pickup_shield, { sheet: 'tiles', x: 527, y: 334, w: 34, h: 36 });
+  assert.deepEqual(manifest.sprites.pickup_speed, { sheet: 'tiles', x: 595, y: 335, w: 27, h: 33 });
+});
+
 test('manifest defines every required sprite with sane bounds', () => {
   for (const name of REQUIRED) {
     const s = manifest.sprites[name];

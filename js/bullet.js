@@ -15,7 +15,15 @@
       bullet.y < -C.OFFSCREEN_MARGIN || bullet.y > bounds.height + C.OFFSCREEN_MARGIN;
   }
 
-  const Bullet = { spawn, update, isOffscreen };
+  function angle(bullet) {
+    return Math.atan2(bullet.vy, bullet.vx) + Math.PI / 2;
+  }
+
+  function tintFor(bullet) {
+    return bullet.owner === 'enemy' ? 'orange' : null;
+  }
+
+  const Bullet = { spawn, update, isOffscreen, angle, tintFor };
 
   root.BH = root.BH || {};
   root.BH.Bullet = Bullet;

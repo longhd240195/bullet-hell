@@ -50,7 +50,7 @@
 
   function drawBullets() {
     for (const b of bullets) {
-      BH.SpriteSheet.draw(ctx, b.spriteName, b.x, b.y, 0, b.owner === 'enemy' ? 'orange' : null);
+      BH.SpriteSheet.draw(ctx, b.spriteName, b.x, b.y, BH.Bullet.angle(b), BH.Bullet.tintFor(b));
     }
   }
 
@@ -72,27 +72,45 @@
         e.fireTimer = BH.Enemy.archetypes[e.name].fireCooldown;
       }
     }
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      if (BH.Enemy.isOffscreen(enemies[i], bounds, C.ENEMY_OFFSCREEN_MARGIN)) enemies.splice(i, 1);
+    }
   }
 
   function drawEnemies() {
     for (const e of enemies) {
+      const angle = BH.Enemy.facingAngle(e);
       if (e.name === 'heli') {
-        BH.SpriteSheet.draw(ctx, 'enemy_heli_body', e.x, e.y, 0);
-        BH.SpriteSheet.draw(ctx, 'enemy_heli_rotor', e.x, e.y, e.elapsed * 10);
+        BH.SpriteSheet.draw(ctx, 'enemy_heli_body', e.x, e.y, angle, null, C.UNIT_SPRITE_SCALE);
+        BH.SpriteSheet.draw(ctx, 'enemy_heli_rotor', e.x, e.y, e.elapsed * 10, null, C.UNIT_SPRITE_SCALE);
       } else {
-        BH.SpriteSheet.draw(ctx, 'enemy_' + e.name, e.x, e.y, 0);
+        BH.SpriteSheet.draw(ctx, 'enemy_' + e.name, e.x, e.y, angle, null, C.UNIT_SPRITE_SCALE);
       }
     }
+  }
+
+  function drawPlayer() {
+    if (player.shieldTimer > 0) {
+      ctx.save();
+      ctx.strokeStyle = '#66ccff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, C.PLAYER_RADIUS + 6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (BH.Player.shouldFlash(player)) return;
+    BH.SpriteSheet.draw(ctx, 'player_tank', player.x, player.y, BH.Player.aimAngle(player, BH.Input.state) + Math.PI / 2, null, C.UNIT_SPRITE_SCALE);
   }
 
   function drawWorld() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const s of scenery) BH.SpriteSheet.draw(ctx, s.name, s.x, s.y, 0);
+    for (const p of pickups) BH.SpriteSheet.draw(ctx, 'pickup_' + p.type, p.x, p.y, 0);
+    drawPlayer();
     drawEnemies();
     drawBullets();
-    BH.SpriteSheet.draw(ctx, 'player_tank', player.x, player.y, BH.Player.aimAngle(player, BH.Input.state));
     for (const p of particles) BH.SpriteSheet.draw(ctx, p.spriteName, p.x, p.y, 0);
-    for (const p of pickups) BH.SpriteSheet.draw(ctx, 'pickup_' + p.type, p.x, p.y, 0);
     BH.Hud.draw(ctx, player, game.score);
   }
 
@@ -107,7 +125,8 @@
   }
 
   function frame(timestamp) {
-    const dt = lastTime === null ? 0 : (timestamp - lastTime) / 1000;
+    const rawDt = lastTime === null ? 0 : (timestamp - lastTime) / 1000;
+    const dt = Math.min(rawDt, C.MAX_DT);
     lastTime = timestamp;
 
     if (game.mode === 'playing') {
@@ -140,7 +159,7 @@
         }
       }
 
-      if (BH.Game.isGameOver(player.hp)) game.mode = 'gameover';
+      BH.Game.checkGameOver(game, player.hp);
 
       drawWorld();
     } else {

@@ -24,8 +24,8 @@
       bullet_enemy_rocket: { sheet: 'tiles', x: 469, y: 267, w: 22, h: 42 },
 
       pickup_heal: { sheet: 'tiles', x: 522, y: 400, w: 44, h: 32 },
-      pickup_shield: { sheet: 'tiles', x: 531, y: 449, w: 42, h: 63 },
-      pickup_speed: { sheet: 'tiles', x: 595, y: 455, w: 27, h: 46 },
+      pickup_shield: { sheet: 'tiles', x: 527, y: 334, w: 34, h: 36 },
+      pickup_speed: { sheet: 'tiles', x: 595, y: 335, w: 27, h: 33 },
 
       explosion_smoke_1: { sheet: 'tiles', x: 263, y: 518, w: 49, h: 50 },
       explosion_smoke_2: { sheet: 'tiles', x: 334, y: 518, w: 49, h: 51 },

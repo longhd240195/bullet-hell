@@ -20,3 +20,22 @@ test('isOffscreen is true far outside bounds, false inside', () => {
   assert.equal(Bullet.isOffscreen({x:-1000,y:0}, bounds), true);
   assert.equal(Bullet.isOffscreen({x:480,y:360}, bounds), false);
 });
+
+test('angle rotates a nose-up bullet sprite to match its travel direction', () => {
+  const down = Bullet.spawn('enemy', 0, 0, {x:0,y:1}, 1, 'bullet_enemy_round');
+  const aDown = Bullet.angle(down);
+  assert.ok(Math.abs(Math.cos(aDown) - (-1)) < 1e-9);
+  assert.ok(Math.abs(Math.sin(aDown)) < 1e-9);
+
+  const right = Bullet.spawn('enemy', 0, 0, {x:1,y:0}, 1, 'bullet_enemy_round');
+  const aRight = Bullet.angle(right);
+  assert.ok(Math.abs(Math.cos(aRight)) < 1e-9);
+  assert.ok(Math.abs(Math.sin(aRight) - 1) < 1e-9);
+});
+
+test('tintFor tints enemy bullets orange and leaves player bullets untinted', () => {
+  const enemyBullet = Bullet.spawn('enemy', 0, 0, {x:0,y:0}, 1, 'bullet_enemy_round');
+  const playerBullet = Bullet.spawn('player', 0, 0, {x:0,y:0}, 1, 'bullet_player');
+  assert.equal(Bullet.tintFor(enemyBullet), 'orange');
+  assert.equal(Bullet.tintFor(playerBullet), null);
+});

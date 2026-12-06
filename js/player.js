@@ -41,7 +41,12 @@
     return Math.atan2(inputState.mouseY - state.y, inputState.mouseX - state.x);
   }
 
-  const Player = { create, update, aimAngle };
+  function shouldFlash(state) {
+    if (state.invincibleTimer <= 0) return false;
+    return Math.floor(state.invincibleTimer / C.FLASH_INTERVAL) % 2 === 1;
+  }
+
+  const Player = { create, update, aimAngle, shouldFlash };
 
   root.BH = root.BH || {};
   root.BH.Player = Player;

@@ -1,7 +1,6 @@
 (function (root) {
   const images = {};
-  let tintCanvas = null;
-  let tintCtx = null;
+  const tintedCache = {};
 
   function loadAll(onReady) {
     const manifest = root.BH.Manifest;
@@ -18,32 +17,37 @@
     });
   }
 
-  function draw(ctx, name, x, y, angleRad, tint) {
+  function tintedSource(name, sprite, tint) {
+    const key = name + '|' + tint;
+    const cached = tintedCache[key];
+    if (cached) return cached;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = sprite.w;
+    canvas.height = sprite.h;
+    const tintCtx = canvas.getContext('2d');
+    tintCtx.drawImage(images[sprite.sheet], sprite.x, sprite.y, sprite.w, sprite.h, 0, 0, sprite.w, sprite.h);
+    tintCtx.globalCompositeOperation = 'source-atop';
+    tintCtx.fillStyle = tint;
+    tintCtx.fillRect(0, 0, sprite.w, sprite.h);
+    tintedCache[key] = canvas;
+    return canvas;
+  }
+
+  function draw(ctx, name, x, y, angleRad, tint, scale) {
     const sprite = root.BH.Manifest.sprites[name];
-    const image = images[sprite.sheet];
-    let source = image;
+    let source = images[sprite.sheet];
     let sx = sprite.x, sy = sprite.y;
 
     if (tint) {
-      if (!tintCanvas) {
-        tintCanvas = document.createElement('canvas');
-        tintCtx = tintCanvas.getContext('2d');
-      }
-      tintCanvas.width = sprite.w;
-      tintCanvas.height = sprite.h;
-      tintCtx.clearRect(0, 0, sprite.w, sprite.h);
-      tintCtx.globalCompositeOperation = 'source-over';
-      tintCtx.drawImage(image, sprite.x, sprite.y, sprite.w, sprite.h, 0, 0, sprite.w, sprite.h);
-      tintCtx.globalCompositeOperation = 'source-atop';
-      tintCtx.fillStyle = tint;
-      tintCtx.fillRect(0, 0, sprite.w, sprite.h);
-      source = tintCanvas;
+      source = tintedSource(name, sprite, tint);
       sx = 0; sy = 0;
     }
 
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angleRad || 0);
+    ctx.scale(scale || 1, scale || 1);
     ctx.drawImage(source, sx, sy, sprite.w, sprite.h, -sprite.w / 2, -sprite.h / 2, sprite.w, sprite.h);
     ctx.restore();
   }
