@@ -6,6 +6,7 @@
 
   BH.Input.attach(canvas);
   const scenery = BH.Scenery.generate(bounds, C.SCENERY_PROP_COUNT, Math.random);
+  const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 
   let player, bullets, enemies, particles, pickups, spawnerState, game;
 
@@ -106,29 +107,40 @@
     BH.SpriteSheet.draw(ctx, 'player_tank', player.x, player.y, BH.Player.aimAngle(player, BH.Input.state) + Math.PI / 2, null, C.UNIT_SPRITE_SCALE);
   }
 
-  function drawTouchControls() {
+  function drawStick(zone) {
     const r = C.TOUCH_STICK_VISUAL_RADIUS;
+    const anchor = BH.Input.stickAnchor(zone);
+    let knobX = anchor.x, knobY = anchor.y;
+
     for (const id in BH.Input.activeTouches) {
       const touch = BH.Input.activeTouches[id];
-      const dx = touch.current.x - touch.anchor.x;
-      const dy = touch.current.y - touch.anchor.y;
+      if (touch.zone !== zone) continue;
+      const dx = touch.current.x - anchor.x;
+      const dy = touch.current.y - anchor.y;
       const dist = Math.min(Math.hypot(dx, dy), r);
       const angle = Math.atan2(dy, dx);
-      const knobX = touch.anchor.x + Math.cos(angle) * dist;
-      const knobY = touch.anchor.y + Math.sin(angle) * dist;
-
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(touch.anchor.x, touch.anchor.y, r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.5)';
-      ctx.beginPath();
-      ctx.arc(knobX, knobY, r / 3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      knobX = anchor.x + Math.cos(angle) * dist;
+      knobY = anchor.y + Math.sin(angle) * dist;
+      break;
     }
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(anchor.x, anchor.y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.beginPath();
+    ctx.arc(knobX, knobY, r / 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawTouchControls() {
+    if (!isTouchDevice) return;
+    drawStick('move');
+    drawStick('aim');
   }
 
   function drawWorld() {

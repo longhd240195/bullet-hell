@@ -45,25 +45,38 @@
     return { x: dx / dist, y: dy / dist };
   }
 
-  function handleTouchStart(id, x, y) {
-    const zone = zoneForX(x);
-    activeTouches[id] = { zone, anchor: { x, y }, current: { x, y } };
-    if (zone === 'aim') {
-      state.firing = true;
-      if (!state.aimVector) state.aimVector = { x: 1, y: 0 };
-    }
+  function stickAnchor(zone) {
+    return {
+      x: zone === 'move' ? C.TOUCH_STICK_MARGIN : C.CANVAS_WIDTH - C.TOUCH_STICK_MARGIN,
+      y: C.CANVAS_HEIGHT - C.TOUCH_STICK_MARGIN
+    };
   }
 
-  function handleTouchMove(id, x, y) {
-    const touch = activeTouches[id];
-    if (!touch) return;
-    touch.current = { x, y };
+  function applyStick(touch, x, y) {
     const vec = computeStickVector(touch.anchor, { x, y }, C.TOUCH_STICK_DEADZONE);
     if (touch.zone === 'move') {
       state.moveVector = vec;
     } else if (vec.x !== 0 || vec.y !== 0) {
       state.aimVector = vec;
     }
+  }
+
+  function handleTouchStart(id, x, y) {
+    const zone = zoneForX(x);
+    const touch = { zone, anchor: stickAnchor(zone), current: { x, y } };
+    activeTouches[id] = touch;
+    if (zone === 'aim') {
+      state.firing = true;
+      if (!state.aimVector) state.aimVector = { x: 1, y: 0 };
+    }
+    applyStick(touch, x, y);
+  }
+
+  function handleTouchMove(id, x, y) {
+    const touch = activeTouches[id];
+    if (!touch) return;
+    touch.current = { x, y };
+    applyStick(touch, x, y);
   }
 
   function handleTouchEnd(id) {
@@ -119,7 +132,7 @@
   const Input = {
     state, activeTouches,
     handleKeyDown, handleKeyUp, handleMouseMove, handleMouseDown, handleMouseUp,
-    zoneForX, computeStickVector, handleTouchStart, handleTouchMove, handleTouchEnd,
+    zoneForX, computeStickVector, stickAnchor, handleTouchStart, handleTouchMove, handleTouchEnd,
     attach
   };
 
