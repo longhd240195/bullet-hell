@@ -4,16 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-A browser-based bullet hell game, built from scratch.
+A collection of browser games, each self-contained in its own top-level folder with its own `index.html`, assets, and tests. The root `index.html` is a landing page listing every game, driven by `games.js`.
 
-- Target: plain web game (runs in a browser), not a native app
-- Input: keyboard only
-- Visuals: driven by a spritesheet the user provides; do not invent placeholder art direction beyond what's needed to get something on screen before assets arrive
+## Adding a new game
 
-## Status
+1. Build it in its own folder (e.g. `my-new-game/`), following the same conventions as the existing games: vanilla Canvas2D, no build step, no ES modules, no `fetch()` of local files (all blocked on `file://`) — plain `<script>` tags and dual-export (`window.X` + `module.exports`) logic modules so they're unit-testable with `node --test`.
+2. Give that folder its own `CLAUDE.md` with its specific run/test commands and architecture notes.
+3. Add one entry to the root `games.js` (`{title, path, description}`) so it shows up on the landing page. Do not add a build step or fetch-based data loading anywhere in this repo — every game here must keep working by double-clicking its `index.html`.
 
-The repository is currently empty — no scaffolding, framework, or build tooling has been chosen yet. There are no build/lint/test commands to document because none exist. Once the initial implementation lands, update this file with:
+## Games
 
-- the actual run/build command (e.g. how to open or serve the game)
-- the chosen rendering approach (canvas/WebGL library, or none)
-- the game's core loop and file structure (entities, input handling, rendering, asset loading)
+- `bullet-hell-tank-arena/` — top-down bullet-hell tank arena. See its own `CLAUDE.md`.

@@ -2,29 +2,55 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Bullet Hell Tank Arena</title>
-<link rel="stylesheet" href="css/style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser Games</title>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #10141a;
+    color: #e8ecf2;
+    font-family: system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 16px;
+  }
+  h1 { margin-bottom: 32px; }
+  .grid {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    max-width: 900px;
+    width: 100%;
+  }
+  .card {
+    background: #1c2430;
+    border: 1px solid #2a3442;
+    border-radius: 8px;
+    padding: 20px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color .15s;
+  }
+  .card:hover { border-color: #5a7ab0; }
+  .card h2 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0; font-size: 14px; color: #aab4c0; }
+</style>
 </head>
 <body>
-<canvas id="game" width="960" height="720"></canvas>
-<script src="js/constants.js"></script>
-<script src="js/vector.js"></script>
-<script src="js/collision.js"></script>
-<script src="js/patterns.js"></script>
-<script src="assets/sprite-manifest.js"></script>
-<script src="js/sprites.js"></script>
-<script src="js/input.js"></script>
-<script src="js/player.js"></script>
-<script src="js/bullet.js"></script>
-<script src="js/enemy.js"></script>
-<script src="js/spawner.js"></script>
-<script src="js/combat.js"></script>
-<script src="js/particles.js"></script>
-<script src="js/pickup.js"></script>
-<script src="js/scenery.js"></script>
-<script src="js/hud.js"></script>
-<script src="js/game.js"></script>
-<script src="js/main.js"></script>
+<h1>Browser Games</h1>
+<div class="grid" id="grid"></div>
+<script src="games.js"></script>
+<script>
+  const grid = document.getElementById('grid');
+  for (const g of window.GAMES) {
+    const a = document.createElement('a');
+    a.href = g.path;
+    a.className = 'card';
+    a.innerHTML = '<h2>' + g.title + '</h2><p>' + g.description + '</p>';
+    grid.appendChild(a);
+  }
+</script>
 </body>
 </html>
