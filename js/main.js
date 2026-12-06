@@ -10,6 +10,7 @@
   const enemies = [];
   const particles = [];
   const pickups = [];
+  const scenery = BH.Scenery.generate(bounds, C.SCENERY_PROP_COUNT, Math.random);
   const spawnerState = BH.Spawner.create();
 
   let lastTime = null;
@@ -102,6 +103,7 @@
     }
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of scenery) BH.SpriteSheet.draw(ctx, s.name, s.x, s.y, 0);
     drawEnemies();
     drawBullets();
     BH.SpriteSheet.draw(ctx, 'player_tank', player.x, player.y, BH.Player.aimAngle(player, BH.Input.state));
