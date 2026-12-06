@@ -19,7 +19,7 @@ body {
 .back-button {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));
-  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
   z-index: 30;
   padding: 6px 14px;
   border-radius: 999px;
