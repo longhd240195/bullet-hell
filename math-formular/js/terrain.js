@@ -1,0 +1,52 @@
+(function (root) {
+  const C = (typeof module !== 'undefined' && module.exports) ? require('./constants.js') : root.BH.Constants;
+
+  function makePlatformColumn() {
+    return {
+      height: C.PLATFORM_COLUMN_HEIGHT,
+      destructible: false,
+      blockTextures: Array(C.PLATFORM_COLUMN_HEIGHT).fill('block_brick')
+    };
+  }
+
+  function makeMiddleColumn(rng) {
+    const height = C.MIN_STACK_HEIGHT + Math.floor(rng() * (C.MAX_STACK_HEIGHT - C.MIN_STACK_HEIGHT + 1));
+    const blockTextures = [];
+    for (let b = 0; b < height; b++) {
+      blockTextures.push(C.BLOCK_TEXTURES[Math.floor(rng() * C.BLOCK_TEXTURES.length)]);
+    }
+    return { height, destructible: true, blockTextures };
+  }
+
+  const Terrain = {
+    generate(rng) {
+      const columns = [];
+      for (let i = 0; i < C.TERRAIN_COLUMNS; i++) {
+        if (i === 0 || i === C.TERRAIN_COLUMNS - 1) {
+          columns.push(makePlatformColumn());
+        } else {
+          columns.push(makeMiddleColumn(rng));
+        }
+      }
+      return { columns };
+    },
+
+    topY(column) {
+      return C.GROUND_Y - column.height * C.BLOCK_SIZE;
+    },
+
+    destroyTopBlock(state, columnIndex) {
+      const col = state.columns[columnIndex];
+      if (!col.destructible || col.height === 0) {
+        return false;
+      }
+      col.height -= 1;
+      col.blockTextures.pop();
+      return true;
+    }
+  };
+
+  root.BH = root.BH || {};
+  root.BH.Terrain = Terrain;
+  if (typeof module !== 'undefined' && module.exports) module.exports = Terrain;
+})(typeof window !== 'undefined' ? window : globalThis);
