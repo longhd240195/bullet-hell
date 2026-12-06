@@ -12,6 +12,7 @@
   const pickups = [];
   const scenery = BH.Scenery.generate(bounds, C.SCENERY_PROP_COUNT, Math.random);
   const spawnerState = BH.Spawner.create();
+  let score = 0;
 
   let lastTime = null;
 
@@ -88,6 +89,7 @@
       particles.push(...BH.Particles.spawnExplosion(death.x, death.y));
       const drop = BH.Pickup.maybeDrop(death.x, death.y, Math.random);
       if (drop) pickups.push(drop);
+      score += 10;
     }
     for (const p of particles) BH.Particles.update(p, dt);
     for (let i = particles.length - 1; i >= 0; i--) {
@@ -109,6 +111,7 @@
     BH.SpriteSheet.draw(ctx, 'player_tank', player.x, player.y, BH.Player.aimAngle(player, BH.Input.state));
     for (const p of particles) BH.SpriteSheet.draw(ctx, p.spriteName, p.x, p.y, 0);
     for (const p of pickups) BH.SpriteSheet.draw(ctx, 'pickup_' + p.type, p.x, p.y, 0);
+    BH.Hud.draw(ctx, player, score);
 
     requestAnimationFrame(frame);
   }
