@@ -32,7 +32,7 @@
 
   function drawBullets() {
     for (const b of bullets) {
-      BH.SpriteSheet.draw(ctx, b.spriteName, b.x, b.y, 0);
+      BH.SpriteSheet.draw(ctx, b.spriteName, b.x, b.y, 0, b.owner === 'enemy' ? 'orange' : null);
     }
   }
 
@@ -76,6 +76,10 @@
     updateSpawner(dt);
     updateEnemies(dt);
     updateBullets(dt);
+    BH.Combat.resolve(player, bullets, enemies, dt);
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      if (!bullets[i].alive) bullets.splice(i, 1);
+    }
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawEnemies();
