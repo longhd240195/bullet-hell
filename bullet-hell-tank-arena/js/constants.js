@@ -22,7 +22,9 @@
     FLASH_INTERVAL: 0.08,
     TOUCH_STICK_DEADZONE: 10,
     TOUCH_STICK_VISUAL_RADIUS: 50,
-    TOUCH_STICK_MARGIN: 90
+    TOUCH_STICK_MARGIN: 90,
+    PLAYER_TINT: 'blue',
+    ENEMY_TINT: 'red'
   };
 
   root.BH = root.BH || {};
