@@ -4,7 +4,10 @@
   const ctx = canvas.getContext('2d');
   const $ = (id) => document.getElementById(id);
   const CELL = canvas.width / G.SIZE;
+  const V = window.MF.Vfx;
   let g = G.create();
+  let particles = [], lastT = 0, animating = false;
+  let shake = 0;
   const img = new Image();
   img.onload = render;
   img.src = M.sheet;
@@ -35,6 +38,11 @@
       else sprite('hidden', cx, cy, CELL * .7);
       ctx.globalAlpha = 1;
     }
+    for (const p of particles) {
+      ctx.globalAlpha = V.alpha(p);
+      sprite(p.spriteName, p.x, p.y, p.size * (1.3 - 0.3 * V.alpha(p)));
+    }
+    ctx.globalAlpha = 1;
     $('balance').textContent = g.balance;
     const playing = g.phase === 'playing';
     $('mult').textContent = 'x' + (g.phase === 'idle' ? 0 : G.multiplier(g.safe, g.mines));
@@ -51,6 +59,23 @@
     $('payout').style.fontSize = (1 + 2 * Math.min(v, 500) / 500) + 'em';
   }
 
+  function explode(x, y, size) {
+    particles = particles.concat(V.spawnExplosion(x, y, size));
+    shake = 0.35;
+    if (!animating) { animating = true; lastT = performance.now(); requestAnimationFrame(tick); }
+  }
+
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    particles.forEach((p) => V.update(p, dt));
+    particles = particles.filter((p) => !V.isDead(p));
+    shake = Math.max(0, shake - dt);
+    canvas.style.transform = shake > 0 ? 'translate(' + ((Math.random() - .5) * 10 * shake / .35).toFixed(1) + 'px,' + ((Math.random() - .5) * 10 * shake / .35).toFixed(1) + 'px)' : '';
+    render();
+    if (particles.length || shake > 0) requestAnimationFrame(tick); else animating = false;
+  }
+
   function msg(t) { $('msg').textContent = t; }
 
   $('start').onclick = () => {
@@ -64,7 +89,9 @@
     const r = canvas.getBoundingClientRect();
     const col = Math.floor((e.clientX - r.left) / r.width * G.SIZE);
     const row = Math.floor((e.clientY - r.top) / r.height * G.SIZE);
-    const res = G.reveal(g, row * G.SIZE + col);
+    const idx = row * G.SIZE + col;
+    const res = G.reveal(g, idx);
+    if (res === 'mine') explode((idx % G.SIZE + .5) * CELL, (Math.floor(idx / G.SIZE) + .5) * CELL, CELL);
     if (res === 'mine') msg(g.balance < 1 ? 'Boom! Out of points — press Start to reset.' : 'Boom! You lost ' + g.bet + ' points.');
     else if (g.phase === 'won') msg('Board cleared! Won ' + g.payout + ' points!');
     render();
