@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mine Field</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="back-button" href="../index.html">← Menu</a>
+<h1>Mine Field</h1>
+<div id="hud">
+  <span>Points: <b id="balance">0</b></span>
+  <span>Multiplier: <b id="mult">x0</b></span>
+  <span>Cash out: <b id="payout">0</b></span>
+</div>
+<canvas id="game" width="400" height="400"></canvas>
+<div id="msg">Pick mines and a bet, then press Start.</div>
+<div id="controls">
+  <label>Mines (1-24)<input id="mines" type="number" min="1" max="24" value="3"></label>
+  <label>Bet<input id="bet" type="number" min="1" value="10"></label>
+  <button id="start" type="button">Start</button>
+  <button id="cashout" type="button" disabled>Cash out</button>
+</div>
+<script src="js/game.js"></script>
+<script src="assets/sprite-manifest.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
