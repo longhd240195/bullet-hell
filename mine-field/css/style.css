@@ -12,3 +12,17 @@ button { padding: 8px 14px; background: #48d8d8; color: #10141a; border: 0; bord
 button:disabled { opacity: .4; cursor: default; }
 #cashout { background: #ffd27a; }
 #msg { min-height: 1.4em; color: #aab4c0; }
+
+/* Mobile */
+#game { width: min(400px, 94vw); -webkit-tap-highlight-color: transparent; user-select: none; }
+input, button { min-height: 44px; }
+input { font-size: 16px; } /* prevents iOS zoom-on-focus */
+@media (max-width: 480px) {
+  body { justify-content: flex-start; padding-top: 48px; gap: .6rem; }
+  h1 { font-size: 1.2rem; }
+  #hud { gap: .8rem; font-size: 1rem; }
+  #controls { width: 94vw; }
+  #controls label { flex: 1 1 40%; }
+  #controls input { width: 100%; }
+  #controls button { flex: 1 1 40%; }
+}
