@@ -21,12 +21,19 @@
       const x = (i % G.SIZE) * CELL, y = Math.floor(i / G.SIZE) * CELL;
       const cx = x + CELL / 2, cy = y + CELL / 2;
       const isMine = g.mineSet.includes(i), shown = g.revealed.includes(i);
-      ctx.fillStyle = shown ? (isMine ? '#5a2a2a' : '#1f4a3a') : '#26313f';
+      // After the round: unrevealed mines are highlighted (red + full colour),
+      // every other untouched tile is greyed out.
+      const missedMine = over && isMine && !shown;
+      const dim = over && !shown && !isMine;
+      ctx.fillStyle = shown ? (isMine ? '#5a2a2a' : '#1f4a3a') : (missedMine ? '#7a2a2a' : '#26313f');
       ctx.fillRect(x + 4, y + 4, CELL - 8, CELL - 8);
+      if (missedMine) { ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 3; ctx.strokeRect(x + 5.5, y + 5.5, CELL - 11, CELL - 11); }
+      ctx.globalAlpha = dim ? .3 : 1;
       if (shown && isMine) sprite('mine', cx, cy, CELL * .8);
       else if (shown) sprite('safe', cx, cy, CELL * .6);
-      else if (over && isMine) { ctx.globalAlpha = .6; sprite('bomb', cx, cy, CELL * .6); ctx.globalAlpha = 1; }
+      else if (missedMine) sprite('bomb', cx, cy, CELL * .7);
       else sprite('hidden', cx, cy, CELL * .7);
+      ctx.globalAlpha = 1;
     }
     $('balance').textContent = g.balance;
     const playing = g.phase === 'playing';

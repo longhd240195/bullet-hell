@@ -30,8 +30,9 @@
         if (c === state.bomb) { fill = '#5a2a2a'; icon = state.pick === c ? 'mine' : 'bomb'; iconSize = size * (state.pick === c ? .9 : .6); }
         else if (c === state.pick) { fill = '#1f4a3a'; icon = 'safe'; iconSize = size * .6; }
       }
-      ctx.fillStyle = fill;
+      ctx.fillStyle = (state && c === state.bomb && state.pick !== c) ? '#7a2a2a' : fill;
       ctx.fillRect(r.x + 4, r.y + 4, r.w - 8, r.h - 8);
+      if (state && c === state.bomb && state.pick !== c) { ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 3; ctx.strokeRect(r.x + 5.5, r.y + 5.5, r.w - 11, r.h - 11); }
       if (!(state && c !== state.bomb && c !== state.pick)) sprite(icon, cx, cy, iconSize);
       else { ctx.globalAlpha *= .4; sprite('hidden', cx, cy, iconSize); ctx.globalAlpha = slot === 0 ? .35 : 1; }
     }
