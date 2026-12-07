@@ -32,9 +32,16 @@
     const playing = g.phase === 'playing';
     $('mult').textContent = 'x' + (g.phase === 'idle' ? 0 : G.multiplier(g.safe, g.mines));
     $('payout').textContent = playing ? G.currentPayout(g) : (g.phase === 'won' ? g.payout : 0);
+    cashoutScale();
     $('start').disabled = playing;
     $('cashout').disabled = !(playing && g.safe > 0);
     $('mines').disabled = $('bet').disabled = playing;
+  }
+
+  // Cash-out text grows from 1x to 3x as the value goes 0 -> 500 (capped).
+  function cashoutScale() {
+    const v = Number($('payout').textContent) || 0;
+    $('payout').style.fontSize = (1 + 2 * Math.min(v, 500) / 500) + 'em';
   }
 
   function msg(t) { $('msg').textContent = t; }

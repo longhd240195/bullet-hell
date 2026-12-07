@@ -26,3 +26,6 @@ input { font-size: 16px; } /* prevents iOS zoom-on-focus */
   #controls input { width: 100%; }
   #controls button { flex: 1 1 40%; }
 }
+
+#cashout-box { min-height: 3.6rem; display: flex; align-items: center; justify-content: center; gap: .4em; font-size: 1.1rem; color: #aab4c0; }
+#cashout-box b { color: #ffd27a; line-height: 1; transition: font-size .2s; }
