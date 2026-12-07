@@ -20,5 +20,10 @@ window.GAMES = [
     title: 'Mine Field',
     path: 'mine-field/',
     description: 'Bet points on a 5x5 field: pick your mine count, reveal safe tiles to grow the multiplier, and cash out before you hit one.'
+  },
+  {
+    title: 'Climbing',
+    path: 'climbing/',
+    description: 'Pick a safe tile in each row to climb higher — one tile hides a bomb. Fewer tiles per row means a bigger payout. Cash out any time.'
   }
 ];
